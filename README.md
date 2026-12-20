@@ -1,100 +1,150 @@
-# 🍳 RecipeWise AI – Your Intelligent Cooking Companion
+# 🍳 RecipeWise AI
+### Your Kitchen. Your Ingredients. Your Intelligence.
 
-A full-stack cooking assistant: AI recipe generation, smart portion scaling, pantry tracking with expiry alerts,
-weekly meal planning, nutrition tracking, grocery lists and a cooking assistant with timers and text-to-speech.
+<p align="center">
+  <img src="https://img.shields.io/badge/AI-Powered-FF8C32?style=for-the-badge&logo=openai&logoColor=white" />
+  <img src="https://img.shields.io/badge/Smart-Cooking-1B8A65?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Project-RecipeWise-F4C95D?style=for-the-badge" />
+</p>
 
-**Stack:** HTML5 / CSS3 / vanilla JS + Bootstrap 5 + Chart.js · Python Flask REST API · MySQL (`recipewise_ai`) or PostgreSQL · Anthropic or OpenAI-compatible LLM API (optional).
+<p align="center">
+  <b>Don't ask what to cook. Ask what your kitchen can create.</b>
+</p>
 
-## Honest AI behaviour
+<p align="center">
+  An intelligent culinary ecosystem that transforms forgotten ingredients into delicious possibilities, everyday budgets into smarter meal plans, and cooking decisions into personalized experiences.
+</p>
 
-* Set `ANTHROPIC_API_KEY` **or** `OPENAI_API_KEY` and AI features call the real API.
-* With no key, every AI feature still works through a rule-based engine and the UI labels the result
-  **"Fallback mode (not AI)"**. Nothing rule-based is ever presented as AI.
-* AI meal plans may only pick recipes that exist in the catalogue (IDs are validated server-side).
-* Nutrition and cost figures are *estimates* computed from per-ingredient data (prices in INR by default).
+---
 
-## Features
+## 🥑 The Idea Behind RecipeWise
 
-Auth (register/login/logout, forgot/reset password, profile) · Dashboard · Portion Calculator (fractions, unit conversion,
-cost/serving, guest-count helper) · AI Recipe Generator (from ingredients, Leftover Magic, Budget Chef, zero-waste) ·
-Recipe Explorer (search, filters, regional discovery, favourites, personal recipe CRUD, What's-in-my-Fridge, For You) ·
-Smart Pantry (expiry/low-stock alerts, recommendations) · Weekly Meal Planner (7 days, calories, budget, replace meals) ·
-Nutrition Tracker (Chart.js) · Grocery Lists (from plans/recipes, pantry-aware, move bought items to pantry) ·
-Cooking Assistant (chat, ingredient swaps, timers, voice read-aloud) · Taste profile, difficulty analysis, ingredient swaps.
+Imagine opening your refrigerator and finding only a few random ingredients.
 
-## Project layout
+Instead of searching endlessly for recipes, RecipeWise AI understands what you already have and helps you discover what you can create.
 
+It goes beyond traditional recipe websites.
+
+It brings together ingredient intelligence, AI-powered recipe discovery, budget-conscious meal planning, pantry organization and nutritional awareness in one connected platform.
+
+**The mission is simple: Make every ingredient count.**
+
+## ✨ Explore the Intelligence
+
+| Feature | What makes it special |
+|---|---|
+| 🧠 Ingredient-to-Recipe AI | Turn available ingredients into creative recipe suggestions. |
+| 🪄 Smart Recipe Discovery | Discover meals based on ingredients and preferences. |
+| 💸 Budget-to-Meal Intelligence | Build weekly meal plans around your spending limit. |
+| 🧺 Digital Pantry | Keep track of what is available in your kitchen. |
+| 🥗 Nutrition Insights | Understand the nutritional value of your meals. |
+| 🛍️ Intelligent Grocery Planner | Organize shopping requirements around planned meals. |
+| 📅 Weekly Meal Architect | Plan breakfast, lunch, dinner and snacks. |
+| 👤 Personal Cooking Space | Maintain an individual cooking experience through user accounts. |
+
+## 🚀 What Makes RecipeWise Different?
+
+### 01. Cook With What You Have
+No unnecessary grocery trips. Start with your available ingredients and explore possible meals.
+
+### 02. Your Budget Becomes Your Cooking Guide
+Set a spending limit and organize meals around your budget.
+
+### 03. Reduce Food Waste, One Meal at a Time
+Give unused ingredients another purpose through creative recipe suggestions.
+
+### 04. A Kitchen That Understands Your Preferences
+Build a personalized cooking experience around food preferences and meal choices.
+
+### 05. More Than a Recipe Collection
+RecipeWise connects recipe discovery, pantry organization, nutrition and meal planning into one experience.
+
+## 🔄 How RecipeWise Works
+
+```text
+       YOUR KITCHEN
+            |
+            v
+    Add Available Ingredients
+            |
+            v
+    AI INGREDIENT ANALYSIS
+            |
+            v
+     Smart Recipe Discovery
+            |
+       +----+----+
+       |         |
+       v         v
+   Meal Plan   Nutrition
+       |         |
+       +----+----+
+            |
+            v
+     Smart Grocery List
+            |
+            v
+     SMARTER COOKING
 ```
-app/            Flask app (routes/, services/, seed_data.py, config.py)
-database/       schema.sql (16 tables)
-scripts/        init_db.py
-static/ templates/   frontend (Bootstrap + Chart.js are vendored locally)
-tests/          pytest suite (29 tests, real MySQL)
-wsgi.py  Procfile  render.yaml  requirements.txt  .env.example
-```
 
-## Local installation
+## 🎨 Designed for Everyday Cooking
 
-```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env                                  # edit DB_* and SECRET_KEY
+RecipeWise aims to deliver a clean, modern and welcoming cooking experience.
 
-# create the database (needs a MySQL user allowed to CREATE DATABASE)
-python scripts/init_db.py --create-database           # creates schema + seeds 97 ingredients / 38 recipes
-flask --app wsgi run                                  # http://127.0.0.1:5000
-```
+- Elegant and food-inspired interface.
+- Easy-to-understand navigation.
+- Organized cooking dashboard.
+- Responsive layouts.
+- Clear recipe and nutrition presentation.
 
-`AUTO_INIT_DB=true` makes the app create/seed tables on startup (idempotent). `python scripts/init_db.py --reseed` re-runs seeding.
+## 🧰 Technology Behind the Experience
 
-## Enable real AI
+The actual technologies used in this repository should be listed here.
 
-Put `ANTHROPIC_API_KEY=...` (default model `claude-sonnet-5-5`) or `OPENAI_API_KEY=...` (default `gpt-4o-mini`) in `.env`.
-Optional: `AI_PROVIDER`, `AI_MODEL`, `OPENAI_BASE_URL`. Keys are read server-side only. The Settings page shows which mode is active.
+- **Frontend:** Add your actual frontend framework or technologies.
+- **Backend:** Add your actual backend framework.
+- **Database:** Add your actual database.
+- **AI Engine:** Add your actual AI provider or integration.
+- **Deployment:** Vercel.
 
-## Testing
+## 🌍 Real-World Impact
 
-```bash
-# needs a MySQL/MariaDB user that can create `recipewise_test`
-export TEST_DB_USER=rw TEST_DB_PASSWORD=rwpass     # defaults used by tests/conftest.py
-pytest tests -q
-```
+RecipeWise is built around four meaningful goals:
 
-The suite covers auth, validation, CSRF header guard, password reset, per-user data isolation, SQL-injection strings,
-catalogue filters, favourites, portion maths, pantry, planner (including a mocked LLM plan), nutrition, grocery, AI
-fallback labelling, mocked Anthropic/OpenAI HTTP paths and persistence. The UI was also exercised end-to-end in headless Chrome
-(59 browser checks across all 12 modules, mobile layout included).
+- **Food Sustainability:** Encourage better ingredient utilization.
+- **Financial Awareness:** Support budget-conscious cooking.
+- **Healthy Living:** Make nutritional information easier to understand.
+- **Smart Living:** Simplify everyday kitchen decisions.
 
-## Security notes
+## 🔮 The Future of RecipeWise
 
-Passwords hashed (Werkzeug); signed HttpOnly SameSite cookies (Secure in production); parameterised SQL everywhere;
-state-changing `/api/*` calls require an `X-Requested-With` header; every row is scoped to the logged-in user;
-reset tokens are stored hashed, single-use, 1-hour expiry; API keys never reach the browser.
-Login throttling is **in-memory per worker** – use a shared store (e.g. Redis) if you scale out.
-`SHOW_RESET_LINK=true` displays reset links on screen when SMTP is not configured: **demo only – disable it in production and configure SMTP.**
+The vision is to evolve RecipeWise into a more intelligent kitchen companion.
 
-## GitHub
+- 📷 Visual ingredient recognition using food images.
+- 🎙️ Voice-assisted cooking instructions.
+- ⏰ Ingredient expiry predictions and reminders.
+- 🌱 Personalized sustainable meal recommendations.
+- 🌏 Regional cuisine discovery.
+- 📈 Weekly food consumption and spending insights.
+- 🧑‍🍳 Step-by-step interactive cooking assistant.
 
-```bash
-git init && git add . && git commit -m "RecipeWise AI"
-git branch -M main
-git remote add origin https://github.com/<you>/recipewise-ai.git
-git push -u origin main
-```
-`.env` is git-ignored – never commit secrets.
+## 🌐 Experience RecipeWise
 
-## Deploy on Render
+**Live Application:** https://recipewise-app.vercel.app/
 
-The app runs on **MySQL/MariaDB or PostgreSQL** (chosen from the `DATABASE_URL` scheme: `mysql://` or `postgresql://`). On Render the easiest option is a Render Postgres database; both engines pass the full test suite (`TEST_DATABASE_URL=postgresql://... pytest`). Alternatively use an external MySQL (Aiven, TiDB Cloud, Railway, etc.).
+**Source Code:** https://github.com/krgowsalya1406-gif/RecipeWise
 
-1. Create the MySQL database and copy its connection URL: `mysql://user:pass@host:port/recipewise_ai`.
-2. In Render: **New → Blueprint** (uses `render.yaml`) or **New → Web Service** with
-   build `pip install -r requirements.txt`, start `gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2`.
-3. Environment variables: `APP_ENV=production`, `SECRET_KEY` (random), `DATABASE_URL`, `DB_SSL=true`, `AUTO_INIT_DB=true`,
-   `SHOW_RESET_LINK=false`, SMTP settings, and optionally `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`, `PUBLIC_URL=https://<your-app>.onrender.com`.
-4. Deploy; health check is `/healthz`. First boot creates the schema and seeds the catalogue.
+## 👩‍💻 Created By
 
-## Known limitations
+**Gowsalya K.R.**
 
-* Recipe photos are Unsplash hot-links and fonts come from Google Fonts; both degrade gracefully (gradient/emoji, system fonts) if blocked.
-* Nutrition/cost values are approximations. Voice commands depend on browser Web Speech API support.
+Computer Science & Engineering Student | Web Developer | AI/ML Enthusiast
+
+[GitHub](https://github.com/krgowsalya1406-gif)
+
+---
+
+<p align="center">
+  <h3>🍽️ Every Ingredient Has a Possibility.</h3>
+  <b>RecipeWise AI — Think Smart. Cook Smart. Live Smart.</b>
+</p>
