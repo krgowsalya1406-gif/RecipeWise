@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RecipeWise AI – Your Intelligent Cooking Companion</title>
+<meta name="description" content="AI recipes, smart pantry, weekly meal planner, nutrition tracker and grocery lists in one premium kitchen app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🍳%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+<link href="/static/vendor/icons/bootstrap-icons.min.css" rel="stylesheet">
+<link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+<nav class="l-nav"><div class="container d-flex align-items-center py-2">
+  <a href="/" class="d-flex align-items-center gap-2 text-decoration-none"><span class="brand logo" style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--orange),#f5b25c);display:flex;align-items:center;justify-content:center;font-size:1.2rem">🍳</span><span class="display-font fs-5 text-forest">RecipeWise <span class="text-orange">AI</span></span></a>
+  <div class="ms-auto d-none d-md-flex gap-4 align-items-center">
+    <a href="#features" class="text-dark fw-semibold">Features</a><a href="#how" class="text-dark fw-semibold">How it works</a><a href="#recipes" class="text-dark fw-semibold">Recipes</a>
+  </div>
+  <div class="ms-auto ms-md-4 d-flex gap-2" id="navAuth"><a href="/login" class="btn btn-outline-primary btn-sm">Log in</a><a href="/register" class="btn btn-accent btn-sm">Get started free</a></div>
+</div></nav>
+
+<header class="hero"><div class="container"><div class="row align-items-center gx-0 gx-lg-5 gy-4">
+  <div class="col-lg-6">
+    <span class="chip orange mb-3"><i class="bi bi-stars"></i> AI-powered kitchen companion</span>
+    <h1>Cook smarter. Waste less. <em>Eat better.</em></h1>
+    <p class="lead text-muted my-4">RecipeWise AI turns the ingredients you already have into delicious recipes, plans your week, tracks your nutrition and writes your grocery list — all in one beautiful place.</p>
+    <div class="d-flex flex-wrap gap-3"><a href="/register" class="btn btn-accent btn-lg">Start cooking free <i class="bi bi-arrow-right"></i></a><a href="#how" class="btn btn-outline-primary btn-lg">See how it works</a></div>
+    <div class="d-flex gap-4 mt-4 text-muted small flex-wrap"><span><i class="bi bi-check-circle-fill text-forest"></i> <span id="catSize">38</span>+ recipes included</span><span><i class="bi bi-check-circle-fill text-forest"></i> Indian regional cuisines</span><span><i class="bi bi-check-circle-fill text-forest"></i> Voice cooking mode</span></div>
+  </div>
+  <div class="col-lg-6"><div class="position-relative">
+    <div class="hero-img hero-ph"><span>🍛</span><img alt="A table of freshly cooked dishes" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1100&q=70" onerror="this.remove()"></div>
+    <div class="float-card d-none d-md-block" style="left:-24px;bottom:34px">🥗 Zero-waste: <span class="text-orange">3 items expiring</span><br><small class="text-muted fw-normal">Recipe ready in 20 min</small></div>
+    <div class="float-card d-none d-md-block" style="right:-16px;top:28px">🔥 1,840 kcal <span class="text-forest">on target</span></div>
+  </div></div>
+</div></div></header>
+
+<section id="features" class="py-5"><div class="container">
+  <div class="text-center mb-5"><span class="chip">AI feature highlights</span><h2 class="mt-3">Everything your kitchen needs</h2><p class="text-muted">Ten smart tools, one account — every one of them fully working.</p></div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-magic"></i></div><h5>AI Recipe Generator</h5><p class="text-muted mb-0">Type your ingredients, pick a cuisine and diet, and get a full recipe with steps, timing and nutrition.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-recycle"></i></div><h5>Leftover Magic &amp; Zero-Waste</h5><p class="text-muted mb-0">Turn leftovers and soon-to-expire pantry items into dinner instead of binning them.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-wallet2"></i></div><h5>Budget Chef</h5><p class="text-muted mb-0">Tell it your budget and servings — get the most filling, protein-rich meals that fit.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-calendar-week"></i></div><h5>Weekly Meal Planner</h5><p class="text-muted mb-0">Seven days of breakfast, lunch, dinner and snacks that match your calories and budget. Swap any meal in one tap.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-basket3"></i></div><h5>Smart Pantry &amp; Grocery List</h5><p class="text-muted mb-0">Track expiry and low stock. One click builds a merged shopping list from your plan, minus what you own.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-sliders"></i></div><h5>Portion Intelligence</h5><p class="text-muted mb-0">Scale any recipe for a family or a wedding — with fractions, unit conversion and cost per serving.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-arrow-left-right"></i></div><h5>Smart Ingredient Swap</h5><p class="text-muted mb-0">Out of butter? Allergic to nuts? Get substitutes with ratios, right inside any recipe.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-graph-up-arrow"></i></div><h5>Nutrition Tracker</h5><p class="text-muted mb-0">Calories, protein, carbs and fat against your goals, with weekly Chart.js analytics.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico"><i class="bi bi-mic"></i></div><h5>Voice Cooking Mode</h5><p class="text-muted mb-0">Hands covered in flour? Have steps read aloud, run timers and say “next” to move on.</p></div></div>
+  </div>
+</div></section>
+
+<section id="how" class="py-5 bg-forest-l"><div class="container">
+  <div class="text-center mb-5"><h2>How it works</h2></div>
+  <div class="row g-4 text-center">
+    <div class="col-md-4"><div class="step-num">1</div><h5>Tell us what you have</h5><p class="text-muted">Add pantry items or type what's in your fridge. Set your diet, allergies and goals once.</p></div>
+    <div class="col-md-4"><div class="step-num">2</div><h5>Get recipes &amp; a plan</h5><p class="text-muted">Generate recipes with AI, explore the catalogue, or build a full week of meals.</p></div>
+    <div class="col-md-4"><div class="step-num">3</div><h5>Shop, cook, track</h5><p class="text-muted">Auto-built grocery list, guided cooking mode with timers, and nutrition logged for you.</p></div>
+  </div>
+</div></section>
+
+<section id="recipes" class="py-5"><div class="container">
+  <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2"><div><span class="chip orange">Featured</span><h2 class="mt-2 mb-0">Fresh from the catalogue</h2></div><a href="/register" class="btn btn-outline-primary">Browse all recipes</a></div>
+  <div class="row g-4" id="featured"><div class="col-12 spinner-box">Loading recipes…</div></div>
+</div></section>
+
+<section class="py-5 bg-orange-l"><div class="container">
+  <div class="text-center mb-4"><h2>What cooks might say</h2><span class="chip gray"><i class="bi bi-info-circle"></i> Sample content for illustration — not real customer reviews</span></div>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="card-soft h-100"><div class="text-orange mb-2">★★★★★</div><p>“The pantry expiry alerts alone would save me a bin bag a week.”</p><small class="text-muted">— Sample user, home cook</small></div></div>
+    <div class="col-md-4"><div class="card-soft h-100"><div class="text-orange mb-2">★★★★★</div><p>“I typed what was left in the fridge and had dinner on the table in twenty minutes.”</p><small class="text-muted">— Sample user, busy parent</small></div></div>
+    <div class="col-md-4"><div class="card-soft h-100"><div class="text-orange mb-2">★★★★★</div><p>“Meal plan, grocery list and calories in one app. Planning Sunday is finally easy.”</p><small class="text-muted">— Sample user, fitness enthusiast</small></div></div>
+  </div>
+</div></section>
+
+<section class="py-5"><div class="container"><div class="cta-band text-center">
+  <h2 class="mb-3">Ready to make your kitchen smarter?</h2><p class="mb-4 opacity-75">Create a free account in under a minute.</p>
+  <a href="/register" class="btn btn-accent btn-lg">Create my free account</a>
+</div></div></section>
+
+<footer class="footer py-5 mt-4"><div class="container"><div class="row g-4">
+  <div class="col-md-5"><div class="display-font fs-4 text-white mb-2">RecipeWise AI</div><p class="small">Your intelligent cooking companion — recipes, planning, pantry, nutrition and groceries in one place.</p></div>
+  <div class="col-6 col-md-3"><h6 class="text-white">Product</h6><ul class="list-unstyled small"><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#recipes">Recipes</a></li></ul></div>
+  <div class="col-6 col-md-4"><h6 class="text-white">Account</h6><ul class="list-unstyled small"><li><a href="/login">Log in</a></li><li><a href="/register">Sign up</a></li><li><a href="/forgot-password">Forgot password</a></li></ul></div>
+</div><hr style="border-color:rgba(255,255,255,.15)"><div class="small d-flex justify-content-between flex-wrap gap-2"><span>© <span id="yr"></span> RecipeWise AI. Nutrition and cost figures are estimates, not medical or financial advice.</span><span>Built with Flask · MySQL · Bootstrap 5</span></div></div></footer>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/landing.js"></script>
+</body></html>

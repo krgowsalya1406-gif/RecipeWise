@@ -1,0 +1,7 @@
+Flask>=3.0,<4
+PyMySQL>=1.1,<2
+cryptography>=42
+requests>=2.31
+python-dotenv>=1.0
+gunicorn>=22
+pytest>=8

@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: recipewise-ai
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AUTO_INIT_DB
+        value: "true"
+      - key: DB_SSL
+        value: "true"
+      - key: SHOW_RESET_LINK
+        value: "false"
+      # Set these in the Render dashboard (external MySQL):
+      - key: DATABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
