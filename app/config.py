@@ -18,7 +18,11 @@ def env_bool(name, default=False):
 
 
 def _db_config():
-    url = os.getenv("DATABASE_URL", "").strip()
+    url = ""
+    for name in ("DATABASE_URL", "POSTGRES_URL_NON_POOLING", "POSTGRES_URL", "MYSQL_URL"):   # Vercel/Neon/Railway variable names
+        url = os.getenv(name, "").strip()
+        if url:
+            break
     cfg = dict(engine="mysql", host="localhost", port=3306, user="root", password="", database="recipewise_ai", ssl=False)
     if url:
         u = urlparse(url)
