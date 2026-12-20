@@ -9,7 +9,13 @@ from app import create_app, seed, db  # noqa: E402
 
 
 def _db_cfg():
-    return dict(host=os.getenv("TEST_DB_HOST", "localhost"), port=int(os.getenv("TEST_DB_PORT", "3306")),
+    url = os.getenv("TEST_DATABASE_URL")
+    if url:  # e.g. postgresql://rw:rwpass@127.0.0.1/recipewise_pgtest
+        from urllib.parse import urlparse
+        u = urlparse(url)
+        return dict(engine="postgres" if u.scheme.startswith("postgres") else "mysql", host=u.hostname, port=u.port or 5432,
+                    user=u.username, password=u.password or "", database=u.path.lstrip("/"), ssl=False)
+    return dict(engine="mysql", host=os.getenv("TEST_DB_HOST", "localhost"), port=int(os.getenv("TEST_DB_PORT", "3306")),
                 user=os.getenv("TEST_DB_USER", "rw"), password=os.getenv("TEST_DB_PASSWORD", "rwpass"),
                 database=os.getenv("TEST_DB_NAME", "recipewise_test"), ssl=False)
 

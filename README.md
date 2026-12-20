@@ -3,7 +3,7 @@
 A full-stack cooking assistant: AI recipe generation, smart portion scaling, pantry tracking with expiry alerts,
 weekly meal planning, nutrition tracking, grocery lists and a cooking assistant with timers and text-to-speech.
 
-**Stack:** HTML5 / CSS3 / vanilla JS + Bootstrap 5 + Chart.js · Python Flask REST API · MySQL (`recipewise_ai`) · Anthropic or OpenAI-compatible LLM API (optional).
+**Stack:** HTML5 / CSS3 / vanilla JS + Bootstrap 5 + Chart.js · Python Flask REST API · MySQL (`recipewise_ai`) or PostgreSQL · Anthropic or OpenAI-compatible LLM API (optional).
 
 ## Honest AI behaviour
 
@@ -85,7 +85,7 @@ git push -u origin main
 
 ## Deploy on Render
 
-Render does not offer managed MySQL, so use an external MySQL (Aiven, TiDB Cloud, Railway, PlanetScale-compatible, etc.).
+The app runs on **MySQL/MariaDB or PostgreSQL** (chosen from the `DATABASE_URL` scheme: `mysql://` or `postgresql://`). On Render the easiest option is a Render Postgres database; both engines pass the full test suite (`TEST_DATABASE_URL=postgresql://... pytest`). Alternatively use an external MySQL (Aiven, TiDB Cloud, Railway, etc.).
 
 1. Create the MySQL database and copy its connection URL: `mysql://user:pass@host:port/recipewise_ai`.
 2. In Render: **New → Blueprint** (uses `render.yaml`) or **New → Web Service** with

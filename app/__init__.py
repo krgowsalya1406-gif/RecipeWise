@@ -53,11 +53,16 @@ def create_app(overrides=None):
         db.rollback()
         return jsonify(ok=False, error=e.message, **e.extra), e.status
 
-    @app.errorhandler(pymysql.err.IntegrityError)
     def integrity(e):
         db.rollback()
         app.logger.warning("Integrity error: %s", e)
         return jsonify(ok=False, error="That conflicts with existing data (duplicate or in use)."), 409
+    app.register_error_handler(pymysql.err.IntegrityError, integrity)
+    try:
+        import psycopg2
+        app.register_error_handler(psycopg2.IntegrityError, integrity)
+    except ImportError:
+        pass
 
     @app.errorhandler(404)
     def nf(e):

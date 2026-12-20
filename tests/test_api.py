@@ -511,13 +511,12 @@ def test_calc_units():
 
 
 def test_persistence_across_app_instances(user, app):
-    """Data written through the API is really in MySQL (visible from a brand-new connection)."""
+    """Data written through the API is really in the database (visible from a brand-new connection)."""
     user.post("/api/pantry", {"name": "Persist Test", "quantity": 1})
-    import pymysql
     from tests.conftest import _db_cfg
-    c = _db_cfg()
-    conn = pymysql.connect(host=c["host"], user=c["user"], password=c["password"], database=c["database"])
+    from app import db as _db
+    conn = _db.connect(_db_cfg())
     with conn.cursor() as cur:
-        cur.execute("SELECT COUNT(*) FROM pantry_items WHERE user_id=%s AND name='persist test'", (user.id,))
-        assert cur.fetchone()[0] == 1
+        cur.execute("SELECT COUNT(*) AS c FROM pantry_items WHERE user_id=%s AND name='persist test'", (user.id,))
+        assert cur.fetchone()["c"] == 1
     conn.close()

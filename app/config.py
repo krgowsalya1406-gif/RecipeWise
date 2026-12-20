@@ -19,14 +19,16 @@ def env_bool(name, default=False):
 
 def _db_config():
     url = os.getenv("DATABASE_URL", "").strip()
-    cfg = dict(host="localhost", port=3306, user="root", password="", database="recipewise_ai", ssl=False)
+    cfg = dict(engine="mysql", host="localhost", port=3306, user="root", password="", database="recipewise_ai", ssl=False)
     if url:
         u = urlparse(url)
-        cfg.update(host=u.hostname or "localhost", port=u.port or 3306,
+        pg = u.scheme.startswith("postgres")
+        cfg.update(engine="postgres" if pg else "mysql")
+        cfg.update(host=u.hostname or "localhost", port=u.port or (5432 if pg else 3306),
                    user=unquote(u.username or ""), password=unquote(u.password or ""),
                    database=(u.path or "/recipewise_ai").lstrip("/"))
         q = parse_qs(u.query)
-        if q.get("ssl", ["false"])[0].lower() in ("1", "true", "required"):
+        if q.get("ssl", ["false"])[0].lower() in ("1", "true", "required") or q.get("sslmode", [""])[0] in ("require", "verify-ca", "verify-full"):
             cfg["ssl"] = True
     else:
         cfg.update(host=os.getenv("DB_HOST", cfg["host"]), port=int(os.getenv("DB_PORT", cfg["port"])),

@@ -9,7 +9,7 @@ SCHEMA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 
 
 def init_schema():
-    with open(SCHEMA_PATH, encoding="utf-8") as f:
+    with open(db.schema_path(), encoding="utf-8") as f:
         sql = f.read()
     statements = []
     for chunk in sql.split(";"):
