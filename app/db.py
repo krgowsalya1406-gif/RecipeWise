@@ -24,8 +24,14 @@ def connect(cfg):
         import psycopg2.extras
         import psycopg2.extensions as ext
         ext.register_adapter(bool, lambda b: ext.AsIs(int(b)))
+        schema = os.getenv("DB_SCHEMA", "").strip()   # optional: keep our tables in their own schema of a shared database
+        if schema:
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", schema):
+                raise RuntimeError("DB_SCHEMA must be a simple identifier")
+            _ensure_schema(cfg, schema)
         conn = psycopg2.connect(host=cfg["host"], port=cfg["port"], user=cfg["user"], password=cfg["password"],
                                 dbname=cfg["database"], sslmode="require" if cfg.get("ssl") else "prefer",
+                                options=f"-c search_path={schema},public" if schema else None,
                                 cursor_factory=psycopg2.extras.RealDictCursor)
         conn.autocommit = False
         return conn
@@ -36,6 +42,23 @@ def connect(cfg):
     if cfg.get("ssl"):
         kwargs["ssl"] = _ssl.create_default_context()
     return pymysql.connect(**kwargs)
+
+
+_schemas_ready = set()
+
+
+def _ensure_schema(cfg, schema):
+    key = (cfg["host"], cfg["database"], schema)
+    if key in _schemas_ready:
+        return
+    import psycopg2
+    c = psycopg2.connect(host=cfg["host"], port=cfg["port"], user=cfg["user"], password=cfg["password"],
+                         dbname=cfg["database"], sslmode="require" if cfg.get("ssl") else "prefer")
+    c.autocommit = True
+    with c.cursor() as cur:
+        cur.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
+    c.close()
+    _schemas_ready.add(key)
 
 
 def get_db():
