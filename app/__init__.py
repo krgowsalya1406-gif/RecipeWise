@@ -114,7 +114,13 @@ def create_app(overrides=None):
         try:
             db.query("SELECT 1")
             return jsonify(status="ok", database="up")
-        except Exception:
-            return jsonify(status="degraded", database="down"), 503
+        except Exception as e:
+            cfg = app.config["DB"]
+            db.rollback()
+            # Safe diagnostics only: no host, user or password.
+            hint = ("No database URL is set (DATABASE_URL / POSTGRES_URL) - the app is trying localhost."
+                    if cfg["host"] in ("localhost", "127.0.0.1") and app.config.get("IS_PROD") else "")
+            return jsonify(status="degraded", database="down", engine=cfg.get("engine"),
+                           error=type(e).__name__, hint=hint), 503
 
     return app
