@@ -100,7 +100,7 @@ Pages.pantry = async root => {
   root.addEventListener('click', async e => {
     const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
     if (ed) { const i = root._items[ed.dataset.edit]; editing = i.id; form.name.value = i.name; form.quantity.value = +i.quantity; form.unit.value = ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'piece', 'pinch', 'oz', 'lb', 'fl_oz'].includes(i.unit) ? i.unit : 'piece'; form.category.value = i.category; form.expiry_date.value = i.expiry_date || ''; form.min_quantity.value = +i.min_quantity; $('#pfTitle', root).textContent = 'Edit ingredient'; $('#pfBtn', root).textContent = 'Save changes'; $('#pfCancel', root).classList.remove('d-none'); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    if (dl && await confirmBox('Remove this item from your pantry?', 'Remove')) { try { await api.del(`/api/pantry/${dl.dataset.del}`); toast('Removed'); await load(); loadRecs(); } catch (err) { errToast(err); } }
+    if (dl) { const it = root._items[dl.dataset.del]; if (it && await removePantryItem(it)) { await load(); loadRecs(); } }
   });
   root.addEventListener('change', async e => { const q = e.target.dataset.qty; if (q) { try { await api.patch(`/api/pantry/${q}/quantity`, { quantity: e.target.value }); toast('Quantity updated'); load(); } catch (err) { errToast(err); load(); } } });
   $('#sq', root).oninput = debounce(e => { f.q = e.target.value; load(); }, 300); $('#sc', root).onchange = e => { f.category = e.target.value; load(); }; $('#ss', root).onchange = e => { f.status = e.target.value; load(); };

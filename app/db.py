@@ -146,5 +146,6 @@ def close_db(exc=None):
         db.close()
 
 
-def schema_path(cfg=None):
-    return os.path.join(_SCHEMA_DIR, "schema_pg.sql" if is_pg(cfg) else "schema.sql")
+def schema_path(cfg=None, v2=False):
+    base = "schema_v2" if v2 else "schema"
+    return os.path.join(_SCHEMA_DIR, base + ("_pg.sql" if is_pg(cfg) else ".sql"))

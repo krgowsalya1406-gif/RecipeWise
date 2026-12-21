@@ -54,7 +54,7 @@ class Config:
     SESSION_COOKIE_SECURE = IS_PROD
     SESSION_COOKIE_NAME = "recipewise_session"
     PERMANENT_SESSION_LIFETIME = 60 * 60 * 24 * 14
-    MAX_CONTENT_LENGTH = 1024 * 1024
+    MAX_CONTENT_LENGTH = 8 * 1024 * 1024   # photo scans arrive as (client-resized) base64 JSON
 
     # AI (all optional; without a key the app runs in labelled fallback mode)
     ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")

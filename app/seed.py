@@ -8,8 +8,8 @@ from .services import calc
 SCHEMA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "database", "schema.sql")
 
 
-def init_schema():
-    with open(db.schema_path(), encoding="utf-8") as f:
+def init_schema(v2=False):
+    with open(db.schema_path(v2=v2), encoding="utf-8") as f:
         sql = f.read()
     statements = []
     for chunk in sql.split(";"):

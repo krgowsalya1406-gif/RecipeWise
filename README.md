@@ -148,3 +148,19 @@ Computer Science & Engineering Student | Web Developer | AI/ML Enthusiast
   <h3>🍽️ Every Ingredient Has a Possibility.</h3>
   <b>RecipeWise AI — Think Smart. Cook Smart. Live Smart.</b>
 </p>
+
+
+## 2.0 additions (branch `recipewise-2-upgrade`)
+
+| Feature | Where | Needs AI key? |
+|---|---|---|
+| AI Fridge Scanner (photo -> editable ingredient list -> pantry / recipe) | `/app#/fridge` | Yes (vision-capable model) |
+| Receipt Scanner + monthly grocery spending report | `/app#/receipts` | Scan: yes. Manual entry: no |
+| Recipe Importer (schema.org/Recipe pages; video links are refused) | `/app#/importer` | No |
+| Family Profiles + meals that fit everyone's diet/allergies | `/app#/family` | No |
+| Regional Cuisine browser | `/app#/regional` | No |
+| Food Waste & Savings dashboard (logs what happens to pantry items) | `/app#/waste` | No |
+
+Photo features never return placeholder results: with no `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` they answer with a clear "needs an AI key" message.
+New tables live in `database/schema_v2.sql` / `schema_v2_pg.sql` and are created automatically at startup when `AUTO_INIT_DB=true`.
+Tests: `tests/test_v2_unit.py` (no database) and `tests/test_v2_api.py` (needs the test database like `test_api.py`).

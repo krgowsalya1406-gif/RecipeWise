@@ -21,14 +21,19 @@ def create_app(overrides=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     app.teardown_appcontext(db.close_db)
 
-    from .routes import auth, profile, recipes, portion, pantry, planner, nutrition, grocery, ai, dashboard
-    for m in (auth, profile, recipes, portion, pantry, planner, nutrition, grocery, ai, dashboard):
+    from .routes import auth, profile, recipes, portion, pantry, planner, nutrition, grocery, ai, dashboard, v2
+    for m in (auth, profile, recipes, portion, pantry, planner, nutrition, grocery, ai, dashboard, v2):
         app.register_blueprint(m.bp)
 
     if app.config["AUTO_INIT_DB"]:
         with app.app_context():
             from . import seed
             seed.init_schema()
+            try:   # 2.0 tables are additive; a problem here must never stop the original app from starting
+                seed.init_schema(v2=True)
+            except Exception:
+                db.rollback()
+                app.logger.exception("2.0 schema update failed - original features still work")
             res = seed.seed_catalogue()
             app.logger.info("Database ready (seed: %s)", res)
 
