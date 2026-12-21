@@ -332,3 +332,49 @@ async function openPost(id, onChange) {
   };
   await render();
 }
+
+/* ============================== COOKING IDEAS (emergency / mood / festival / cost) ============================== */
+Pages.ideas = async root => {
+  const opt = (await api.get('/api/extras/options')).data;
+  let tab = 'emergency';
+  root.innerHTML = `<div class="mb-3"><h4 class="mb-0">Cooking Ideas</h4><div class="small text-muted">Quick answers for busy days, moods and festivals. Mood and festival picks are simple rules over the recipe catalogue, not AI.</div></div>
+    <div class="tabs-pill mb-3" id="iTabs">${[['emergency', 'bi-lightning-charge', 'Emergency'], ['mood', 'bi-emoji-smile', 'By mood'], ['festival', 'bi-stars', 'Festival'], ['cost', 'bi-piggy-bank', 'Cost saver']]
+      .map(([k, i, l]) => `<button class="${k === tab ? 'active' : ''}" data-t="${k}"><i class="bi ${i}"></i> ${l}</button>`).join('')}</div><div id="iBody"></div>`;
+  const body = $('#iBody', root);
+  const cards = (d, note) => `${note ? `<div class="small text-muted mb-2">${note}</div>` : ''}${d.length ? `<div class="row g-3">${d.map(r => recipeCard(r)).join('')}</div>` : empty('🍽️', 'Nothing matched yet. Add more recipes and try again.')}`;
+  const views = {
+    async emergency() {
+      body.innerHTML = `<div class="card-soft mb-3"><div class="row g-2 align-items-end"><div class="col-6 col-md-3"><label class="form-label small">Max main ingredients</label><select class="form-select" id="eN"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div class="col-6 col-md-5"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" id="eP"><label class="form-check-label small" for="eP">Show what I'm missing from my pantry</label></div></div>
+        <div class="col-md-4"><button class="btn btn-brand w-100" id="eGo">Find recipes</button></div></div><div class="small text-muted mt-2">Salt, water, oil, sugar and basic spices don't count.</div></div><div id="eOut"></div>`;
+      const go = async () => { const out = $('#eOut', body); out.innerHTML = spinner();
+        try { const r = await api.get('/api/extras/emergency?' + qs({ max: $('#eN', body).value, pantry: $('#eP', body).checked ? 1 : 0 }));
+          out.innerHTML = cards(r.data.map(x => ({ ...x, description: (x.missing.length ? 'Need: ' + x.missing.join(', ') : 'You have everything') })), `${r.total} recipe${r.total === 1 ? '' : 's'} found`); }
+        catch (e) { out.innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`; } };
+      $('#eGo', body).onclick = go; go();
+    },
+    async mood() {
+      body.innerHTML = `<div class="d-flex flex-wrap gap-2 mb-3">${opt.moods.map(m => `<button class="btn btn-soft" data-m="${m.key}">${esc(m.label)}</button>`).join('')}</div><div id="mOut">${empty('🙂', 'How are you feeling? Pick one.')}</div>`;
+      body.onclick = async e => { const b = e.target.closest('[data-m]'); if (!b) return; const out = $('#mOut', body); out.innerHTML = spinner();
+        try { const r = await api.get('/api/extras/mood?' + qs({ mood: b.dataset.m })); out.innerHTML = cards(r.data, `${esc(r.why)}${r.max_time ? ` Dishes under ${r.max_time} min.` : ''}`); } catch (er) { out.innerHTML = `<div class="alert alert-danger">${esc(er.message)}</div>`; } };
+    },
+    async festival() {
+      body.innerHTML = `<div class="d-flex flex-wrap gap-2 mb-3">${opt.festivals.map(m => `<button class="btn btn-soft" data-f="${m.key}">${esc(m.label)}</button>`).join('')}</div><div id="fOut">${empty('🪔', 'Pick a festival to see matching dishes.')}</div>`;
+      body.onclick = async e => { const b = e.target.closest('[data-f]'); if (!b) return; const out = $('#fOut', body); out.innerHTML = spinner();
+        try { const r = await api.get('/api/extras/festival?' + qs({ festival: b.dataset.f })); out.innerHTML = cards(r.data, esc(r.note)); } catch (er) { out.innerHTML = `<div class="alert alert-danger">${esc(er.message)}</div>`; } };
+    },
+    async cost() {
+      const list = (await api.get('/api/recipes?' + qs({ limit: 100 }))).data.items;
+      body.innerHTML = `<div class="card-soft mb-3"><label class="form-label small">Choose a recipe</label><select class="form-select" id="cR"><option value="">Select…</option>${list.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></div><div id="cOut"></div>`;
+      $('#cR', body).onchange = async e => { const out = $('#cOut', body); if (!e.target.value) { out.innerHTML = ''; return; } out.innerHTML = spinner();
+        try { const d = (await api.get('/api/extras/cost/' + e.target.value)).data;
+          out.innerHTML = `<div class="card-soft"><div class="d-flex justify-content-between flex-wrap mb-2"><h6 class="mb-0">${esc(d.recipe)}</h6><div><b>${money(d.total)}</b> total · <b>${money(d.per_serving)}</b> per serving</div></div>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-2"><thead><tr><th>Ingredient</th><th class="text-end">Cost</th><th>Cheaper or alternative options</th></tr></thead><tbody>${d.items.map(i => `<tr><td>${esc(i.name)}<div class="small text-muted">${i.quantity} ${esc(i.unit)}</div></td><td class="text-end">${money(i.cost)}</td>
+            <td class="small">${i.subs.length ? i.subs.map(s => `${esc(s.name)} <span class="text-muted">(${esc(s.how)})</span>${s.saving != null && s.saving > 0 ? ` <span class="badge bg-success">save ≈ ${money(s.saving)}</span>` : ''}`).join('<br>') : '<span class="text-muted">—</span>'}</td></tr>`).join('')}</tbody></table></div>
+            <div class="small text-muted">${esc(d.note)}</div></div>`; } catch (er) { out.innerHTML = `<div class="alert alert-danger">${esc(er.message)}</div>`; } };
+    },
+  };
+  const show = async t => { tab = t; body.onclick = null; $$('#iTabs button', root).forEach(b => b.classList.toggle('active', b.dataset.t === t)); try { await views[t](); } catch (e) { body.innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`; } };
+  $('#iTabs', root).onclick = e => { const b = e.target.closest('[data-t]'); if (b) show(b.dataset.t); };
+  show('emergency');
+};

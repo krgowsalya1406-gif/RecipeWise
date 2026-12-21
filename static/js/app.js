@@ -1,5 +1,5 @@
 /* Router + app shell */
-const TITLES = { dashboard: 'Dashboard', generator: 'AI Recipe Generator', explore: 'Explore Recipes', portion: 'Portion Calculator', pantry: 'Smart Pantry', planner: 'Meal Planner', nutrition: 'Nutrition Tracker', grocery: 'Grocery Manager', assistant: 'AI Chef Assistant', favourites: 'My Favourites', fridge: 'AI Fridge Scanner', receipts: 'Receipt Scanner', importer: 'Recipe Importer', family: 'Family Profiles', regional: 'Regional Cuisine', waste: 'Food Waste Dashboard', community: 'Recipe Community', profile: 'My Profile', settings: 'Settings' };
+const TITLES = { dashboard: 'Dashboard', generator: 'AI Recipe Generator', explore: 'Explore Recipes', portion: 'Portion Calculator', pantry: 'Smart Pantry', planner: 'Meal Planner', nutrition: 'Nutrition Tracker', grocery: 'Grocery Manager', assistant: 'AI Chef Assistant', favourites: 'My Favourites', fridge: 'AI Fridge Scanner', receipts: 'Receipt Scanner', importer: 'Recipe Importer', family: 'Family Profiles', regional: 'Regional Cuisine', ideas: 'Cooking Ideas', waste: 'Food Waste Dashboard', community: 'Recipe Community', profile: 'My Profile', settings: 'Settings' };
 function setUserBox() {
   if (!App.user) return;
   $('#uName').textContent = App.user.name; $('#uAvatar').textContent = App.user.profile?.avatar_emoji || '🧑‍🍳';

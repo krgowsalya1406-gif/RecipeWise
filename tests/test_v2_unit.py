@@ -99,3 +99,13 @@ def test_pantry_prediction_needs_history_then_estimates():
     assert low["restock"] is True and low["suggested_buy"] == 2.3                 # wants ~14 days of stock (2.8) minus 0.5 left
     old = predict.predict([(d(90), 1), (d(80), 1)], 3, today)                      # outside the 60-day window
     assert old is None
+
+
+def test_extras_helpers():
+    from app.routes import extras
+    assert extras.core_ingredients(["Salt", "tomato", "water", "egg"]) == ["tomato", "egg"]
+    card = {"name": "Sakkarai Pongal", "description": "sweet rice"}
+    assert extras.keyword_hit(card, ["rice", "jaggery"], extras.FESTIVALS["pongal"][2]) >= 2
+    assert extras._sub_lookup_name("Ghee or vegetable oil") == "ghee"
+    assert extras._sub_lookup_name("Water + 1 tbsp cream per cup") == "water"
+    assert set(extras.MOODS) >= {"tired", "sick"} and all(len(v) == 4 for v in extras.MOODS.values())

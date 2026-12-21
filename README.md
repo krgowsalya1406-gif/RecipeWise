@@ -164,3 +164,5 @@ Computer Science & Engineering Student | Web Developer | AI/ML Enthusiast
 Photo features never return placeholder results: with no `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` they answer with a clear "needs an AI key" message.
 New tables live in `database/schema_v2.sql` / `schema_v2_pg.sql` and are created automatically at startup when `AUTO_INIT_DB=true`.
 Tests: `tests/test_v2_unit.py` (no database) and `tests/test_v2_api.py` (needs the test database like `test_api.py`).
+
+- **Cooking Ideas** (`/app#/ideas`): emergency few-ingredient recipes, mood and festival suggestions (simple labelled rules over the catalogue, not AI) and a per-recipe cost saver with ingredient alternatives.
