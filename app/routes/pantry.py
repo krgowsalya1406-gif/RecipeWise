@@ -92,6 +92,8 @@ def adjust_quantity(iid):
     d = get_json()
     q = v_num(d, "quantity", required=True, minimum=0, maximum=1000000)
     db.execute("UPDATE pantry_items SET quantity=%s WHERE id=%s AND user_id=%s", (q, iid, g.uid))
+    from ..services import predict
+    predict.record_use(g.uid, row["name"], row["unit"], float(row["quantity"]) - q)
     return ok(_decorate(db.query("SELECT * FROM pantry_items WHERE id=%s", (iid,), one=True)))
 
 

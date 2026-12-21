@@ -5,7 +5,7 @@ from flask import Blueprint, g, request
 from .. import db
 from ..constants import DIETS, CATEGORIES, diets_allowed
 from ..utils import ApiError, ok, get_json, login_required, v_str, v_num, v_date, v_choice, v_list, owned_or_404, csv_list
-from ..services import ai, calc, vision, importer
+from ..services import ai, calc, vision, importer, predict
 from ..services.ai import AIError
 from .recipes import visible_cards
 
@@ -337,6 +337,8 @@ def waste_log():
     db.execute("INSERT INTO waste_log (user_id, name, quantity, unit, est_value, outcome) VALUES (%s,%s,%s,%s,%s,%s)",
                (g.uid, name, qty, unit, round(_value_of(name, qty, unit), 2), "rescued" if rescued else outcome))
     if pid:
+        if outcome == "used":
+            predict.record_use(g.uid, name, unit, qty)
         db.execute("DELETE FROM pantry_items WHERE id=%s AND user_id=%s", (pid, g.uid))
     return ok({"logged": name, "outcome": "rescued" if rescued else outcome}, 201)
 
@@ -379,3 +381,25 @@ def waste_dashboard():
         "recent": [{"name": l["name"], "outcome": l["outcome"], "est_value": float(l["est_value"]), "date": str(l["created_at"])[:10]} for l in logs[:10]],
         "note": "Values are estimates from typical ingredient prices. 'Saved from expiry' counts items you used or donated within 3 days of their date.",
     })
+
+
+# ================================================================== smart pantry predictions
+@bp.get("/pantry/predictions")
+@login_required
+def pantry_predictions():
+    return ok({"items": predict.predictions_for(g.uid),
+               "note": "Estimated from your own usage history. Items with fewer than 2 logged uses over 3+ days are not predicted."})
+
+
+@bp.post("/pantry/predictions/restock-list")
+@login_required
+def restock_list():
+    items = _clean_stock_items(get_json())
+    lid = db.execute("INSERT INTO shopping_lists (user_id, name) VALUES (%s,%s)", (g.uid, f"Restock - {date.today().isoformat()}"))
+    for it in items:
+        ing = calc.find_ingredient(it["name"])
+        price = round(calc.price_of(ing, it["quantity"], it["unit"]), 2) if ing and float(ing["price"] or 0) > 0 else 0.0
+        cat = it["category"] or (ing["category"] if ing else calc.guess_category(it["name"]))
+        db.execute("INSERT INTO shopping_list_items (list_id, name, quantity, unit, category, est_price) VALUES (%s,%s,%s,%s,%s,%s)",
+                   (lid, it["name"], it["quantity"], it["unit"], cat, price))
+    return ok({"list_id": lid, "items": len(items)}, 201)

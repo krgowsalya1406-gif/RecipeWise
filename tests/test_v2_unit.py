@@ -82,3 +82,20 @@ def test_family_combine_and_pick():
 def test_last_months_wraps_year():
     from datetime import date
     assert v2.last_months(3, date(2026, 1, 15)) == ["2025-11", "2025-12", "2026-01"]
+
+
+def test_pantry_prediction_needs_history_then_estimates():
+    from datetime import date, timedelta
+    from app.services import predict
+    today = date(2026, 12, 21)
+    d = lambda n: today - timedelta(days=n)
+    assert predict.predict([], 5, today) is None
+    assert predict.predict([(d(1), 0.5)], 5, today) is None                       # one use is not a pattern
+    assert predict.predict([(d(1), 0.5), (d(0), 0.5)], 5, today) is None          # all within 2 days
+    p = predict.predict([(d(9), 0.5), (d(4), 0.5), (d(0), 1.0)], 2.0, today)      # 2 kg used over 10 days -> 0.2/day
+    assert p["daily_use"] == 0.2 and p["days_left"] == 10.0 and p["restock"] is False and p["confidence"] == "medium"
+    assert p["runs_out_on"] == (today + timedelta(days=10)).isoformat()
+    low = predict.predict([(d(9), 0.5), (d(4), 0.5), (d(0), 1.0)], 0.5, today)
+    assert low["restock"] is True and low["suggested_buy"] == 2.3                 # wants ~14 days of stock (2.8) minus 0.5 left
+    old = predict.predict([(d(90), 1), (d(80), 1)], 3, today)                      # outside the 60-day window
+    assert old is None

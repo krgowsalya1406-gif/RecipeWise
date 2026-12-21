@@ -69,3 +69,55 @@ def test_scanners_refuse_politely_without_ai(user):
         st, b = user.post(url, {"image": "data:image/png;base64,AAAA"})
         assert st == 503 and b.get("needs_ai") is True
     assert user.post("/api/import/preview", {"url": "http://127.0.0.1/x"})[0] == 422
+
+
+def _own_recipe(c, name="Community Dal"):
+    st, b = c.post("/api/recipes", {"name": name, "base_servings": 2, "prep_time": 5, "cook_time": 20, "steps": ["Boil dal.", "Temper."],
+                                    "ingredients": [{"name": "toor dal", "quantity": 200, "unit": "g"}, {"name": "turmeric", "quantity": 1, "unit": "tsp"}]})
+    assert st == 201, b
+    return b["data"]["id"]
+
+
+def test_community_publish_like_rate_comment_save(app, user):
+    rid = _own_recipe(user)
+    st, b = user.post("/api/community/posts", {"recipe_id": rid, "caption": "Weeknight favourite"})
+    assert st == 201 and b["data"]["author"] and b["data"]["likes"] == 0
+    pid = b["data"]["id"]
+    assert user.post("/api/community/posts", {"recipe_id": rid})[0] == 409                  # already published
+    fan = _other(app)
+    assert fan.post("/api/community/posts", {"recipe_id": rid})[0] == 404                   # not their recipe
+    st, d = fan.get(f"/api/community/posts/{pid}")
+    assert st == 200 and d["data"]["recipe"]["name"] == "Community Dal" and len(d["data"]["recipe"]["ingredients"]) == 2
+    assert fan.post(f"/api/community/posts/{pid}/like")[1]["data"] == {"liked": True, "likes": 1}
+    assert fan.post(f"/api/community/posts/{pid}/like")[1]["data"]["likes"] == 0            # toggles off
+    assert fan.post(f"/api/community/posts/{pid}/rate", {"stars": 4})[1]["data"]["avg_rating"] == 4.0
+    assert fan.post(f"/api/community/posts/{pid}/rate", {"stars": 9})[0] == 400
+    assert user.post(f"/api/community/posts/{pid}/rate", {"stars": 5})[0] == 400            # can't rate your own
+    assert fan.post(f"/api/community/posts/{pid}/comments", {"body": "  "})[0] == 400
+    assert fan.post(f"/api/community/posts/{pid}/comments", {"body": "Loved it"})[0] == 201
+    assert fan.post(f"/api/community/users/{user.id}/follow")[1]["data"]["following"] is True
+    assert [p["id"] for p in fan.get("/api/community/posts?scope=following")[1]["data"]["items"]] == [pid]
+    assert any(p["id"] == pid for p in fan.get("/api/community/posts?q=community%20dal")[1]["data"]["items"])
+    st, saved = fan.post(f"/api/community/posts/{pid}/save")
+    assert st == 201 and fan.get(f"/api/recipes/{saved['data']['id']}")[0] == 200
+    assert fan.delete(f"/api/community/posts/{pid}")[0] == 404                              # only the author deletes
+    assert user.delete(f"/api/community/posts/{pid}")[0] == 200
+
+
+def test_community_reports_auto_hide(app, user):
+    pid = user.post("/api/community/posts", {"recipe_id": _own_recipe(user, "Report Me")})[1]["data"]["id"]
+    assert user.post(f"/api/community/posts/{pid}/report", {"reason": "x"})[0] == 400      # own post
+    for _ in range(3):
+        assert _other(app).post(f"/api/community/posts/{pid}/report", {"reason": "spam"})[0] == 200
+    viewer = _other(app)
+    assert all(p["id"] != pid for p in viewer.get("/api/community/posts")[1]["data"]["items"])
+    assert viewer.get(f"/api/community/posts/{pid}")[0] == 404
+
+
+def test_pantry_predictions_flow(user):
+    pid = user.post("/api/pantry", {"name": "toor dal", "quantity": 1, "unit": "kg"})[1]["data"]["id"]
+    st, b = user.get("/api/pantry/predictions")
+    assert st == 200 and b["data"]["items"] == []                                          # no history yet -> honest empty list
+    st, b = user.post("/api/pantry/predictions/restock-list", {"items": [{"name": "toor dal", "quantity": 2, "unit": "kg"}]})
+    assert st == 201 and b["data"]["items"] == 1
+    assert user.patch(f"/api/pantry/{pid}/quantity", {"quantity": 0.8})[0] == 200

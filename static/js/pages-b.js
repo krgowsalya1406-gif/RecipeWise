@@ -67,7 +67,7 @@ Pages.pantry = async root => {
     <div class="mb-2"><label class="form-label">Category</label><select class="form-select" name="category">${opts(CATS, '', 'Auto-detect')}</select></div>
     <div class="row g-2 mb-3"><div class="col-6"><label class="form-label">Expiry date</label><input class="form-control" type="date" name="expiry_date"></div><div class="col-6"><label class="form-label">Low-stock at</label><input class="form-control" type="number" step="any" min="0" name="min_quantity" value="0"></div></div>
     <div class="d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-plus-lg"></i> <span id="pfBtn">Add to pantry</span></button><button type="button" class="btn btn-light d-none" id="pfCancel">Cancel</button></div></form></div></div>
-    <div class="col-lg-8"><div id="alerts"></div>
+    <div class="col-lg-8"><div id="alerts"></div><div id="pred"></div>
       <div class="card-soft mb-4"><div class="row g-2 mb-3"><div class="col-md-5"><input class="form-control" id="sq" placeholder="Search pantry…"></div><div class="col-6 col-md-4"><select class="form-select" id="sc">${opts(CATS, '', 'All categories')}</select></div><div class="col-6 col-md-3"><select class="form-select" id="ss">${opts([['low', 'Low stock'], ['expiring', 'Expiring soon'], ['expired', 'Expired']], '', 'All items')}</select></div></div><div id="plist"></div></div>
       <div class="card-soft mb-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><h5 class="mb-0">🍳 Cook with what you have</h5><button class="btn btn-soft btn-sm" id="recBtn">Refresh</button></div><div id="recs"></div></div>
       <div class="card-soft"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><h5 class="mb-0">♻️ Zero-waste kitchen</h5><a class="btn btn-accent btn-sm" href="#/generator?zero"><i class="bi bi-magic"></i> AI recipe from expiring food</a></div><div id="zw"></div></div></div></div>`;
@@ -104,7 +104,7 @@ Pages.pantry = async root => {
   });
   root.addEventListener('change', async e => { const q = e.target.dataset.qty; if (q) { try { await api.patch(`/api/pantry/${q}/quantity`, { quantity: e.target.value }); toast('Quantity updated'); load(); } catch (err) { errToast(err); load(); } } });
   $('#sq', root).oninput = debounce(e => { f.q = e.target.value; load(); }, 300); $('#sc', root).onchange = e => { f.category = e.target.value; load(); }; $('#ss', root).onchange = e => { f.status = e.target.value; load(); };
-  $('#recBtn', root).onclick = loadRecs; load(); loadRecs();
+  $('#recBtn', root).onclick = loadRecs; load(); loadRecs(); if (window.mountPredictions) mountPredictions($('#pred', root));
 };
 
 /* ============================== MEAL PLANNER ============================ */

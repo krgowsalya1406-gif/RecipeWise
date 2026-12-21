@@ -15,13 +15,13 @@ function readImage(file, maxDim = 1600) {
     img.src = url;
   });
 }
-function photoPicker(host, label) {
+function photoPicker(host, label, maxDim = 1600) {
   let data = null;
   host.innerHTML = `<label class="form-label">${esc(label)}</label><input class="form-control" type="file" accept="image/*" capture="environment"><div class="pp-prev mt-2"></div>`;
   $('input', host).onchange = async e => {
     const f = e.target.files[0]; data = null; $('.pp-prev', host).innerHTML = '';
     if (!f) return;
-    try { data = await readImage(f); $('.pp-prev', host).innerHTML = `<img src="${data}" alt="Preview" class="img-fluid rounded-3 border" style="max-height:260px">`; }
+    try { data = await readImage(f, maxDim); $('.pp-prev', host).innerHTML = `<img src="${data}" alt="Preview" class="img-fluid rounded-3 border" style="max-height:260px">`; }
     catch (err) { errToast(err); e.target.value = ''; }
   };
   return { get: () => data };
@@ -248,3 +248,87 @@ Pages.waste = async root => {
   const bar = (id, label, rows, key, color) => drawChart($(id, root), { type: 'bar', data: { labels: rows.map(m => m.month), datasets: [{ label, data: rows.map(m => m[key]), backgroundColor: color, borderRadius: 6 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
   bar('#cSpend', 'Spent', d.spend.months, 'spent', '#1F5C3A'); bar('#cWaste', 'Wasted', d.wasted_by_month, 'value', '#C0392B');
 };
+
+
+/* ============================== SMART PANTRY PREDICTIONS ============================== */
+async function mountPredictions(host) {
+  try {
+    const d = (await api.get('/api/pantry/predictions')).data, items = d.items;
+    if (!items.length) { host.innerHTML = `<div class="card-soft mb-4 small text-muted"><b>🔮 Smart restock:</b> predictions appear after you've reduced an ingredient's quantity a few times over a few days (use the quantity box in your list when you cook).</div>`; return; }
+    host.innerHTML = `<div class="card-soft mb-4"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"><h5 class="mb-0">🔮 Running out soon</h5><button class="btn btn-accent btn-sm" id="restock" ${items.some(i => i.restock) ? '' : 'disabled'}><i class="bi bi-cart-plus"></i> Add low items to a shopping list</button></div>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-1"><tbody>${items.slice(0, 8).map(i => `<tr><td class="text-capitalize">${esc(i.name)}</td><td>${fmtQty(i.quantity, i.unit)} ${esc(unitLabel(i.unit))} left</td>
+        <td>${i.restock ? '<span class="chip orange">' : '<span class="chip gray">'}~${nf(i.days_left, 0)} day${Math.round(i.days_left) === 1 ? '' : 's'}</span></td><td class="text-muted small">${i.runs_out_on ? 'around ' + fmtDate(i.runs_out_on) : ''} · ${esc(i.confidence)} confidence</td></tr>`).join('')}</tbody></table></div>
+      <div class="small text-muted">${esc(d.note)}</div></div>`;
+    $('#restock', host).onclick = e => busy(e.currentTarget, async () => {
+      const list = items.filter(i => i.restock).map(i => ({ name: i.name, unit: i.unit, quantity: Math.max(+i.suggested_buy.toFixed(2), 0.1) }));
+      try { const r = (await api.post('/api/pantry/predictions/restock-list', { items: list })).data; toast(`Shopping list created with ${r.items} item(s) ✅`); setTimeout(() => { location.hash = '#/grocery'; }, 600); } catch (err) { errToast(err); } });
+  } catch (err) { host.innerHTML = ''; }
+}
+
+/* ============================== RECIPE COMMUNITY ============================== */
+const stars = (n, cls = '') => `<span class="text-warning ${cls}">${[1, 2, 3, 4, 5].map(i => `<i class="bi bi-star${n >= i - 0.25 ? '-fill' : n >= i - 0.75 ? '-half' : ''}"></i>`).join('')}</span>`;
+Pages.community = async root => {
+  const st = { scope: '', q: '', sort: 'new', page: 1 };
+  root.innerHTML = `<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h4 class="mb-0">Recipe Community</h4><div class="small text-muted">Share your recipes, discover what other home cooks make, and save the ones you love.</div></div><button class="btn btn-accent" id="pub"><i class="bi bi-send"></i> Publish a recipe</button></div>
+    <div class="card-soft mb-3"><div class="row g-2 align-items-center"><div class="col-md-5"><div class="input-group"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span><input class="form-control" id="cq" placeholder="Search recipes or cooks…"></div></div>
+    <div class="col-md-4"><div class="tabs-pill" id="cTabs">${[['', 'Discover'], ['following', 'Following'], ['mine', 'My posts']].map(([k, l]) => `<button data-s="${k}" class="${k === '' ? 'active' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="col-md-3"><select class="form-select" id="cs"><option value="new">Newest</option><option value="top">Most liked</option></select></div></div></div><div id="cGrid">${spinner()}</div>`;
+  const grid = $('#cGrid', root);
+  async function load(append) {
+    if (!append) grid.innerHTML = spinner();
+    try {
+      const d = (await api.get('/api/community/posts?' + qs(st))).data;
+      const card = p => `<div class="col-sm-6 col-xl-4"><div class="recipe-card" data-post="${p.id}" tabindex="0">
+        ${p.has_photo ? `<div class="img-wrap"><img loading="lazy" alt="" src="/api/community/posts/${p.id}/photo" style="width:100%;height:100%;object-fit:cover"></div>` : imgBlock({ id: p.recipe_id, name: p.name, image_url: p.image_url, cuisine: p.cuisine, meal_type: p.meal_type })}
+        <div class="body"><div class="d-flex gap-2 align-items-start">${dietDot(p.diet_type)}<h5 class="flex-grow-1">${esc(p.name)}</h5></div>
+        <div class="small text-muted mb-1">by <b>${esc(p.author)}</b>${p.is_mine ? ' (you)' : ''}</div>${p.caption ? `<div class="small mb-2">${esc(p.caption)}</div>` : ''}
+        <div class="meta"><span>${p.avg_rating != null ? stars(p.avg_rating) + ' ' + p.avg_rating : '<span class="text-muted">No ratings</span>'}</span><span><i class="bi bi-heart${p.liked ? '-fill text-danger' : ''}"></i> ${p.likes}</span><span><i class="bi bi-chat"></i> ${p.comments}</span><span><i class="bi bi-clock"></i> ${p.total_time}m</span></div></div></div></div>`;
+      const html = d.items.map(card).join('');
+      if (append) { $('#cRow', grid).insertAdjacentHTML('beforeend', html); } else grid.innerHTML = d.items.length ? `<div class="row g-3" id="cRow">${html}</div>` : `<div class="card-soft">${empty('🍲', st.scope === 'following' ? 'Nobody followed yet' : 'Nothing here yet', st.scope === 'following' ? 'Open a recipe and tap Follow on a cook you like.' : 'Be the first — publish one of your recipes!')}</div>`;
+      $('#more', grid)?.remove();
+      if (d.has_more) grid.insertAdjacentHTML('beforeend', `<div class="text-center mt-3" id="more"><button class="btn btn-soft">Load more</button></div>`), $('#more button', grid).onclick = () => { st.page++; load(true); };
+    } catch (err) { grid.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`; }
+  }
+  const reload = () => { st.page = 1; load(); };
+  $('#cq', root).oninput = debounce(e => { st.q = e.target.value; reload(); }, 350);
+  $('#cs', root).onchange = e => { st.sort = e.target.value; reload(); };
+  $('#cTabs', root).onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; st.scope = b.dataset.s; $$('#cTabs button', root).forEach(x => x.classList.toggle('active', x === b)); reload(); };
+  grid.onclick = e => { const c = e.target.closest('[data-post]'); if (c) openPost(+c.dataset.post, reload); };
+  $('#pub', root).onclick = async () => {
+    let mine; try { mine = (await api.get('/api/recipes?scope=mine&limit=50')).data.items; } catch (err) { return errToast(err); }
+    if (!mine.length) return toast('Add or generate a recipe of your own first (Explore Recipes → Add my recipe).', 'warn');
+    const m = modal({ title: 'Publish a recipe', body: `<form id="pf2" novalidate><div class="mb-3"><label class="form-label">Which recipe?</label><select class="form-select" id="pr">${mine.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></div>
+      <div class="mb-3"><label class="form-label">Say something about it <span class="text-muted fw-normal">(optional)</span></label><textarea class="form-control" id="pc" rows="2" maxlength="500"></textarea></div><div id="pph"></div>
+      <div class="alert alert-light border small mt-3 mb-0">Published recipes are visible to every RecipeWise user. You can delete the post any time.</div><div class="text-danger small mt-2" id="pe"></div></form>`,
+      footer: '<button class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="pgo">Publish</button>' });
+    const pp = photoPicker($('#pph', m.el), 'Food photo (optional)', 900);
+    $('#pgo', m.el).onclick = ev => busy(ev.currentTarget, async () => { try { await api.post('/api/community/posts', { recipe_id: +$('#pr', m.el).value, caption: $('#pc', m.el).value, photo: pp.get() || undefined }); toast('Published 🎉'); m.close(); reload(); } catch (err) { $('#pe', m.el).textContent = err.message; } });
+  };
+  load();
+};
+async function openPost(id, onChange) {
+  const m = modal({ title: 'Loading…', size: 'modal-xl', body: spinner() });
+  const render = async () => {
+    let p; try { p = (await api.get(`/api/community/posts/${id}`)).data; } catch (e) { m.close(); return errToast(e); }
+    $('.modal-title', m.el).textContent = p.name;
+    m.body.innerHTML = `<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><span>by <b>${esc(p.author)}</b></span>${p.is_mine ? '' : `<button class="btn btn-sm ${p.following ? 'btn-soft' : 'btn-outline-primary'}" id="fol">${p.following ? 'Following ✓' : 'Follow'}</button>`}
+      <span class="ms-auto">${p.avg_rating != null ? stars(p.avg_rating) + ` <b>${p.avg_rating}</b> <span class="text-muted small">(${p.rating_count})</span>` : '<span class="text-muted small">No ratings yet</span>'}</span></div>
+      ${p.has_photo ? `<img class="img-fluid rounded-3 mb-3" style="max-height:340px" alt="" src="/api/community/posts/${p.id}/photo">` : ''}${p.caption ? `<p>${esc(p.caption)}</p>` : ''}<div id="prv"></div>
+      <hr><div class="d-flex flex-wrap gap-2 align-items-center mb-3"><button class="btn btn-soft btn-sm" id="lk"><i class="bi bi-heart${p.liked ? '-fill text-danger' : ''}"></i> ${p.likes}</button>
+      ${p.is_mine ? '' : `<span class="small ms-2">Rate:</span><span id="rt">${[1, 2, 3, 4, 5].map(i => `<button class="btn btn-link p-0 text-warning" data-star="${i}"><i class="bi bi-star${(p.my_rating || 0) >= i ? '-fill' : ''}"></i></button>`).join('')}</span>`}
+      <button class="btn btn-primary btn-sm ms-auto" id="sv"><i class="bi bi-bookmark-plus"></i> Save to my recipes</button>${p.is_mine ? '<button class="btn btn-outline-danger btn-sm" id="dp"><i class="bi bi-trash"></i> Delete post</button>' : '<button class="btn btn-link btn-sm text-danger" id="rp">Report</button>'}</div>
+      <h6>Comments (${p.comments})</h6><div id="cl">${p.comment_list.length ? p.comment_list.map(c => `<div class="border-bottom py-2"><div class="small"><b>${esc(c.author)}</b> <span class="text-muted">· ${fmtDate(String(c.created_at).slice(0, 10))}</span>${c.is_mine || p.is_mine ? ` <button class="btn btn-link btn-sm text-danger p-0 ms-2" data-dc="${c.id}">delete</button>` : ''}</div><div>${esc(c.body)}</div></div>`).join('') : '<div class="text-muted small">Be the first to comment.</div>'}</div>
+      <form class="d-flex gap-2 mt-3" id="cf2"><input class="form-control" id="cb2" maxlength="600" placeholder="Add a comment…"><button class="btn btn-primary">Post</button></form>`;
+    if (p.recipe) mountRecipeView($('#prv', m.body), p.recipe, true);
+    const act = (fn, msg) => async e => { try { await fn(e); if (msg) toast(msg); onChange && onChange(); await render(); } catch (err) { errToast(err); } };
+    const on = (sel, fn, msg) => { const el = $(sel, m.body); if (el) el.onclick = act(fn, msg); };
+    on('#fol', () => api.post(`/api/community/users/${p.user_id}/follow`)); on('#lk', () => api.post(`/api/community/posts/${id}/like`));
+    on('#sv', async () => { await api.post(`/api/community/posts/${id}/save`); }, 'Saved to My Recipes ✅');
+    on('#dp', async () => { if (await confirmBox('Delete this post? The recipe itself stays in your collection.')) { await api.del(`/api/community/posts/${id}`); m.close(); onChange && onChange(); toast('Post deleted'); } });
+    on('#rp', async () => { const reason = prompt('What is wrong with this post? (optional)'); if (reason === null) return; await api.post(`/api/community/posts/${id}/report`, { reason }); }, 'Thanks — reported.');
+    $$('[data-star]', m.body).forEach(b => b.onclick = act(() => api.post(`/api/community/posts/${id}/rate`, { stars: +b.dataset.star }), 'Rating saved'));
+    $$('[data-dc]', m.body).forEach(b => b.onclick = act(() => api.del(`/api/community/comments/${b.dataset.dc}`)));
+    $('#cf2', m.body).onsubmit = async e => { e.preventDefault(); const v = $('#cb2', m.body).value.trim(); if (!v) return; try { await api.post(`/api/community/posts/${id}/comments`, { body: v }); onChange && onChange(); await render(); } catch (err) { errToast(err); } };
+  };
+  await render();
+}
