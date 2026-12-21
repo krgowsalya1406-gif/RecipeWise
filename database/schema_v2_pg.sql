@@ -1,4 +1,4 @@
--- RecipeWise AI 2.0 additions (idempotent; PostgreSQL)
+-- RecipeWise AI 2.0 additions - idempotent, safe to run on every start
 CREATE TABLE IF NOT EXISTS family_members (
   id SERIAL PRIMARY KEY,
   user_id INT NOT NULL,
