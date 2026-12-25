@@ -1,95 +1,157 @@
-# 🍽️ RecipeWise AI
+# 🥑 RecipeWise AI — Smart Cooking & Kitchen Management Platform
 
-### The Intelligence Behind Every Ingredient.
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Poppins&weight=800&size=28&duration=2800&pause=900&color=4CAF50&center=true&vCenter=true&width=850&lines=Discover+Recipes+Beyond+Ingredients;Plan+Meals+Without+the+Guesswork;Make+Every+Ingredient+Count;Cook+Smarter.+Live+Healthier." alt="RecipeWise AI Typing Animation" />
+</p>
 
-\<p align="center">
-&#x20; \<b>Discover. Decide. Design. Dine.\</b>
-\</p>
+## 🍃 From What's in Your Kitchen to What's on Your Plate.
 
-\<p align="center">
-&#x20; Turning everyday ingredients into extraordinary possibilities.
-\</p>
+An intelligent cooking and kitchen management platform that brings recipe discovery, meal planning, pantry organization, nutrition tracking, and grocery management together in one place.
 
 ---
 
-## 🧠 A New Way to Think About Cooking
+## 🌿 About RecipeWise AI
 
-Your refrigerator is full. Your pantry has ingredients. But the question remains:
+**Ever opened your refrigerator and wondered what to cook?**
 
-**"What can I actually make today?"**
+RecipeWise AI is designed to solve that everyday problem.
 
-RecipeWise AI turns that everyday question into an intelligent cooking experience.
+It transforms the way people approach cooking by helping them discover recipes using available ingredients, organize their kitchen, plan meals, manage food budgets, and make better use of leftover food.
 
-It's a smart kitchen ecosystem that connects recipe discovery, ingredient management, meal planning, nutrition, grocery shopping, and food-waste reduction — all in one platform.
+More than a recipe generator, RecipeWise AI brings the complete kitchen experience into one digital platform.
 
-## ✨ Explore the Kitchen Intelligence
+### 🎯 Our Mission
 
-| Feature                 | What it brings to your kitchen                   |
-| ----------------------- | ------------------------------------------------ |
-| 🧠 AI Recipe Studio     | Turn food ideas and ingredients into recipes.    |
-| 🥑 Ingredient Discovery | Find meals using what you already have.          |
-| 🧺 Smart Pantry         | Digitally organize ingredients and expiry dates. |
-| 🔄 Ingredient Rescue    | Discover alternatives for missing ingredients.   |
-| 📆 Meal Architect       | Build structured weekly meal plans.              |
-| ♻️ Leftover Lab         | Transform leftovers into creative dishes.        |
-| 🥗 Nutrition Insights   | Explore nutritional values and calories.         |
-| 💰 Budget Chef          | Plan meals within your spending limit.           |
-| 🛒 Smart Grocery Hub    | Convert meal plans into shopping lists.          |
-| 🎙️ Voice Kitchen       | Follow cooking instructions hands-free.          |
-| 🍴 Portion Intelligence | Adjust recipes for any serving size.             |
-| 👨‍🍳 Cooking Companion | Get guidance throughout your cooking process.    |
+To make cooking simpler, smarter, healthier, and more sustainable by connecting everyday kitchen activities through intelligent technology.
 
-## 🔬 How RecipeWise Works
+---
 
-```text
-     YOUR INGREDIENTS
-            ↓
-     SMART DISCOVERY
-            ↓
-      RECIPE CREATION
-            ↓
-       MEAL PLANNING
-            ↓
-    NUTRITION & BUDGET
-            ↓
-      SMART SHOPPING
-            ↓
-       HAPPY COOKING
-```
+## ✨ Explore the Platform
 
-## 🌍 Built Around Real-Life Problems
+| **Module** | **What You Can Do** |
+|---|---|
+| 🤖 AI Recipe Generator | Discover recipes based on ingredients, cuisine, and preferences |
+| 🧺 My Pantry | Manage kitchen ingredients, quantities, and expiry dates |
+| 📅 Meal Planner | Generate and organize weekly meal plans |
+| 🔄 Smart Ingredient Swap | Find alternatives for unavailable ingredients |
+| 🥗 Nutrition Tracker | Explore calories and nutritional information |
+| 🛒 Grocery Manager | Create and manage shopping lists |
+| 🍽️ Portion Calculator | Adjust recipes based on serving sizes |
+| ♻️ Leftover Magic | Discover recipes using leftover ingredients |
+| 💰 Budget Chef | Plan affordable meals within your budget |
+| 🎙️ Voice Cooking Mode | Follow cooking instructions hands-free |
+| 👨‍🍳 Cooking Assistant | Get guidance while preparing meals |
 
-- **Food waste:** Make better use of ingredients before they expire.
-- **Meal confusion:** Find ideas instead of wondering what to cook.
-- **Missing ingredients:** Discover practical substitutions.
-- **Unplanned shopping:** Prepare grocery lists from meal plans.
-- **Nutrition awareness:** Make more informed food choices.
-- **Budget management:** Plan meals with spending limits in mind.
+---
 
-## 🛠️ Technology Behind the Experience
+## 🎥 Project Demo
 
-\<p>   \<b>Backend:\</b> Python · Flask   \<br/>   \<b>Frontend:\</b> HTML5 · CSS3 · JavaScript · Bootstrap 5   \<br/>   \<b>Database:\</b> MySQL   \<br/>   \<b>Intelligence:\</b> AI-powered features with labelled fallback support \</p>
+**See RecipeWise AI in action.**
 
-## 🚀 Experience RecipeWise
+[▶️ Watch Project Demo](ADD_YOUR_DEMO_VIDEO_LINK)
 
-[**🥑 Launch the Live Application**](https://recipe-wise-nine.vercel.app/)
+## 🌐 LIVE APPLICATION
 
-## 👩‍💻 The Creator
+[🥑 Explore RecipeWise AI](https://recipe-wise-nine.vercel.app/)
+
+## 💻 SOURCE CODE
+
+[GitHub Repository](ADD_YOUR_GITHUB_REPOSITORY_LINK)
+
+---
+
+## 🖼️ A Visual Tour of RecipeWise AI
+
+### 01. Welcome to RecipeWise AI
+
+Your digital kitchen starts here. Discover a smarter way to explore food and cooking.
+
+![RecipeWise Home](ADD_HOME_SCREENSHOT_LINK)
+
+### 02. AI Recipe Generator
+
+Turn available ingredients and food preferences into recipe ideas.
+
+![AI Recipe Generator](ADD_RECIPE_SCREENSHOT_LINK)
+
+### 03. Smart Pantry
+
+Keep your kitchen organized by tracking ingredients, quantities, and expiry dates.
+
+![Smart Pantry](ADD_PANTRY_SCREENSHOT_LINK)
+
+### 04. Weekly Meal Planner
+
+Organize your meals and make everyday food decisions easier.
+
+![Meal Planner](ADD_MEAL_PLANNER_SCREENSHOT_LINK)
+
+### 05. Smart Ingredient Swap
+
+Find suitable ingredient alternatives and continue cooking without interruption.
+
+![Ingredient Swap](ADD_SWAP_SCREENSHOT_LINK)
+
+### 06. Nutrition Tracker
+
+Explore nutritional information and make informed food choices.
+
+![Nutrition Tracker](ADD_NUTRITION_SCREENSHOT_LINK)
+
+### 07. Grocery Manager
+
+Turn your meal plans into organized shopping lists.
+
+![Grocery Manager](ADD_GROCERY_SCREENSHOT_LINK)
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| UI Framework | Bootstrap 5 |
+| Backend | Python, Flask |
+| Database | MySQL |
+| AI Integration | AI-powered features with labelled fallback support |
+| Deployment | Vercel |
+
+---
+
+## 🌍 Why RecipeWise AI?
+
+- Reduces unnecessary food waste.
+- Makes meal planning more convenient.
+- Encourages better ingredient management.
+- Helps users make budget-conscious food choices.
+- Supports informed nutritional decisions.
+- Simplifies everyday cooking activities.
+
+---
+
+## 🔮 Our Vision
+
+We imagine a future where cooking is not complicated, ingredients are not wasted, and meal planning does not feel like a daily challenge.
+
+RecipeWise AI aims to make every kitchen more organized, every meal more thoughtful, and every ingredient more valuable.
+
+---
+
+## 👩‍💻 Developer
 
 **Gowsalya K.R.**
 
-A Computer Science and Engineering student who enjoys building technology-driven solutions for everyday challenges.
+Computer Science and Engineering Student | Web Developer | AI/ML Enthusiast
 
-Created with creativity, curiosity, and a love for innovation.
-
-## 🔮 The Bigger Vision
-
-We believe the future of cooking isn't just about following recipes. It's about making intelligent decisions with the ingredients, time, money, and resources we already have.
+Built with curiosity, creativity, and a passion for developing technology that solves everyday problems.
 
 ---
 
-\<p align="center">
-&#x20; \<b>One Kitchen. Countless Possibilities. Zero Wasted Inspiration.\</b>
-&#x20; \<br/>
-&#x20; 🍃 \<i>RecipeWise AI — Where Ingredients Meet Intelligence.\</i>
-\</p>
+<p align="center">
+  <b>🥑 RECIPEWISE AI</b>
+  <br/>
+  <i>Discover. Plan. Prepare. Enjoy.</i>
+  <br/><br/>
+  <b>Every Ingredient Has a Possibility.</b>
+</p>
