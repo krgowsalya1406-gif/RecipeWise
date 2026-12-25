@@ -138,7 +138,7 @@ function cookMode(r, servings) {
       <div id="tm" class="mt-3" style="max-width:320px"></div>
       <div class="d-flex justify-content-between mt-4"><button class="btn btn-outline-primary" data-c="prev" ${i === 0 ? 'disabled' : ''}><i class="bi bi-arrow-left"></i> Back</button>
       <button class="btn ${i === r.steps.length - 1 ? 'btn-accent' : 'btn-primary'}" data-c="next">${i === r.steps.length - 1 ? 'Finish 🎉' : 'Next <i class="bi bi-arrow-right"></i>'}</button></div>
-      ${SR ? '<div class="small text-muted mt-3">Voice commands: say “next”, “back”, “repeat”, “start timer”.</div>' : ''}`;
+      `;
     if (timer) { timer.destroy(); timer = null; }
     if (auto) say();
   };
