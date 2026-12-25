@@ -134,8 +134,7 @@ function cookMode(r, servings) {
       ${SR ? `<button class="btn btn-soft btn-sm ${rec ? 'active' : ''}" data-c="mic"><i class="bi bi-mic${rec ? '-fill text-danger' : ''}"></i> Voice</button>` : ''}</div></div>
       <div class="progress mb-3"><div class="progress-bar" style="width:${(i + 1) / r.steps.length * 100}%"></div></div>
       <div class="cook-step">${esc(s)}</div>
-      ${t ? `<div class="mt-3"><button class="btn btn-accent btn-sm" data-c="timer" data-min="${t}"><i class="bi bi-stopwatch"></i> Start ${t} min timer</button></div>` : ''}
-      <div id="tm" class="mt-3" style="max-width:320px"></div>
+      
       <div class="d-flex justify-content-between mt-4"><button class="btn btn-outline-primary" data-c="prev" ${i === 0 ? 'disabled' : ''}><i class="bi bi-arrow-left"></i> Back</button>
       <button class="btn ${i === r.steps.length - 1 ? 'btn-accent' : 'btn-primary'}" data-c="next">${i === r.steps.length - 1 ? 'Finish 🎉' : 'Next <i class="bi bi-arrow-right"></i>'}</button></div>
       `;
@@ -143,7 +142,7 @@ function cookMode(r, servings) {
     if (auto) say();
   };
   const go = d => { if (d > 0 && i === r.steps.length - 1) { Speech.stop(); toast('Enjoy your meal! 🍽️'); return m.close(); } i = Math.max(0, Math.min(r.steps.length - 1, i + d)); render(); };
-  const startTimer = min => { timer && timer.destroy(); timer = makeTimer($('#tm', m.el), { minutes: min, label: `Step ${i + 1} timer` }); timer.start(); };
+  const startTimer = () => {};
   m.el.addEventListener('change', e => { if (e.target.id === 'auto') { auto = e.target.checked; if (auto) say(); else Speech.stop(); } });
   m.el.addEventListener('click', e => {
     const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
