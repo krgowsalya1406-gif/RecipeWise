@@ -101,7 +101,7 @@ Pages.grocery = async root => {
 /* ============================ COOKING ASSISTANT ========================= */
 Pages.assistant = async root => {
   let tab = 'chat', history = [], tts = false, timers = [];
-  root.innerHTML = `<div class="tabs-pill mb-3" id="aTabs">${[['chat', 'bi-chat-heart', 'Ask the chef'], ['guide', 'bi-list-ol', 'Step-by-step'], ['timer', 'bi-stopwatch', 'Timers']].map(([k, i, l]) => `<button data-t="${k}" class="${k === tab ? 'active' : ''}"><i class="bi ${i}"></i> ${l}</button>`).join('')}</div><div id="aPanel"></div>`;
+  root.innerHTML = `<div class="tabs-pill mb-3" id="aTabs">${[['chat', 'bi-chat-heart', 'Ask the chef'], ['guide', 'bi-list-ol', 'Step-by-step']].map(([k, i, l]) => `<button data-t="${k}" class="${k === tab ? 'active' : ''}"><i class="bi ${i}"></i> ${l}</button>`).join('')}</div><div id="aPanel"></div>`;
   const panel = $('#aPanel', root);
   window.pageCleanup = () => { Speech.stop(); timers.forEach(t => t.destroy()); };
   const render = () => {
@@ -122,10 +122,6 @@ Pages.assistant = async root => {
     } else if (tab === 'guide') {
       panel.innerHTML = `<div class="card-soft" style="max-width:640px"><h5>Cook with me</h5><button class="btn btn-accent" id="gp"><i class="bi bi-search"></i> Choose a recipe</button>${Speech.supported ? '' : '<div class="alert alert-warning mt-3 small mb-0">Your browser does not support text-to-speech; the steps will still show on screen.</div>'}</div>`;
       $('#gp', panel).onclick = () => pickRecipe(async id => { try { cookMode((await api.get(`/api/recipes/${id}`)).data); } catch (e) { errToast(e); } });
-    } else {
-      panel.innerHTML = `<div class="row g-4"><div class="col-lg-4"><div class="card-soft"><h5>New timer</h5><div class="mb-2"><label class="form-label">Label</label><input class="form-control" id="tl" value="Timer" maxlength="30"></div><div class="mb-2"><label class="form-label">Minutes</label><input class="form-control" type="number" id="tm" min="0.5" step="0.5" value="10"></div><div class="d-flex flex-wrap gap-1 mb-3">${[1, 3, 5, 10, 15, 20, 30].map(m => `<button class="btn btn-soft btn-sm" data-m="${m}">${m}m</button>`).join('')}</div><button class="btn btn-accent w-100" id="tgo"><i class="bi bi-plus-lg"></i> Start timer</button></div></div><div class="col-lg-8"><div class="row g-3" id="tlist"><div class="col-12 text-muted small" id="tnone">No timers running. Timers beep when they finish — keep this tab open.</div></div></div></div>`;
-      panel.onclick = e => { const m = e.target.closest('[data-m]'); if (m) $('#tm', panel).value = m.dataset.m; };
-      $('#tgo', panel).onclick = () => { const min = +$('#tm', panel).value; if (!(min > 0)) return toast('Enter minutes', 'warn'); $('#tnone', panel)?.remove(); const c = document.createElement('div'); c.className = 'col-sm-6'; $('#tlist', panel).appendChild(c); const t = makeTimer(c, { minutes: min, label: $('#tl', panel).value || 'Timer' }); t.start(); timers.push(t); };
     }
   };
   $('#aTabs', root).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); } };
