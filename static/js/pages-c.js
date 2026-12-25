@@ -177,10 +177,61 @@ Pages.profile = async root => {
 
 /* ================================ SETTINGS ============================== */
 Pages.settings = async root => {
-  const ai = (await api.get('/api/ai/status')).data;
-  root.innerHTML = `<div class="row g-4"><div class="col-lg-6"><div class="card-soft mb-4"><h5>🔐 Change password</h5><form id="cp" novalidate><div class="mb-2"><label class="form-label">Current password</label><input class="form-control" type="password" id="cur" autocomplete="current-password"></div><div class="mb-3"><label class="form-label">New password</label><input class="form-control" type="password" id="new" autocomplete="new-password"><div class="form-text">8+ characters with a letter and a number.</div></div><button class="btn btn-primary" type="submit">Update password</button></form></div>
-    <div class="card-soft border-danger"><h5 class="text-danger">Danger zone</h5><p class="small text-muted">Permanently delete your account and all data. This cannot be undone.</p><button class="btn btn-outline-danger" id="del">Delete my account</button></div></div></div>`;
-  $('#cp', root).onsubmit = e => { e.preventDefault(); busy($('button', e.target), async () => { try { await api.post('/api/profile/change-password', { current_password: $('#cur', root).value, new_password: $('#new', root).value }); toast('Password changed ✅'); e.target.reset(); } catch (err) { errToast(err); } }); };
-  $('#del', root).onclick = () => { const m = modal({ title: 'Delete account', size: 'modal-sm', body: '<p class="small">Enter your password to permanently delete your account.</p><input class="form-control" type="password" id="dp" autocomplete="current-password">', footer: '<button class="btn btn-danger" id="dgo">Delete forever</button>' });
-    $('#dgo', m.el).onclick = async () => { try { await api.del('/api/profile', { password: $('#dp', m.el).value }); location.href = '/'; } catch (e) { errToast(e); } }; };
+  root.innerHTML = `
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card-soft">
+          <h5>🔐 Change password</h5>
+          <form id="cp" novalidate>
+            <div class="mb-2">
+              <label class="form-label" for="cur">Current password</label>
+              <input class="form-control" type="password" id="cur" autocomplete="current-password">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="new">New password</label>
+              <input class="form-control" type="password" id="new" autocomplete="new-password">
+              <div class="form-text">8+ characters with a letter and a number.</div>
+            </div>
+            <button class="btn btn-primary" type="submit">Update password</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card-soft border-danger">
+          <h5 class="text-danger">Danger zone</h5>
+          <p class="small text-muted">Permanently delete your account and all data. This cannot be undone.</p>
+          <button class="btn btn-outline-danger" type="button" id="del">Delete my account</button>
+        </div>
+      </div>
+    </div>`;
+
+  $('#cp', root).onsubmit = e => {
+    e.preventDefault();
+    const form = e.target;
+    busy($('button', form), async () => {
+      try {
+        await api.post('/api/profile/change-password', {
+          current_password: $('#cur', root).value,
+          new_password: $('#new', root).value
+        });
+        toast('Password changed ✅');
+        form.reset();
+      } catch (err) { errToast(err); }
+    });
+  };
+
+  $('#del', root).onclick = () => {
+    const m = modal({
+      title: 'Delete account',
+      size: 'modal-sm',
+      body: '<p class="small">Enter your password to permanently delete your account.</p><input class="form-control" type="password" id="dp" autocomplete="current-password">',
+      footer: '<button class="btn btn-danger" id="dgo">Delete forever</button>'
+    });
+    $('#dgo', m.el).onclick = async () => {
+      try {
+        await api.del('/api/profile', { password: $('#dp', m.el).value });
+        location.href = '/';
+      } catch (err) { errToast(err); }
+    };
+  };
 };
