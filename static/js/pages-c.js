@@ -107,7 +107,10 @@ Pages.assistant = async root => {
   const render = () => {
     $$('#aTabs button', root).forEach(b => b.classList.toggle('active', b.dataset.t === tab));
     if (tab === 'chat') {
-     
+      panel.innerHTML = `<div class="row g-4"><div class="col-lg-8"><div class="card-soft"><div class="d-flex justify-content-end align-items-center mb-2">
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="tts" ${tts ? 'checked' : ''}><label class="form-check-label small" for="tts"><i class="bi bi-volume-up"></i> Read replies aloud</label></div></div>
+        <div class="chat-box mb-3" id="cb"></div><form class="d-flex gap-2" id="cf"><input class="form-control" id="cm" placeholder="Ask anything: “How long to boil chickpeas?”" maxlength="1500" autocomplete="off"><button class="btn btn-primary" type="submit"><i class="bi bi-send"></i></button></form></div></div>
+        <div class="col-lg-4"><div class="card-soft"><h6>Try asking</h6>${['What can I use instead of butter?', 'How long to boil eggs?', 'Substitute for paneer', 'Give me a cooking tip', 'How do I fix a curry that is too spicy?', 'Make something from leftover rice and dal'].map(q => `<button class="btn btn-soft btn-sm mb-2 d-block text-start w-100" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div></div>`;
       const cb = $('#cb', panel); const add = (role, text) => { const d = document.createElement('div'); d.className = `msg ${role === 'user' ? 'user' : 'bot'}`; d.textContent = text; cb.appendChild(d); cb.scrollTop = cb.scrollHeight; return d; };
       add('bot', "Hi! I'm your cooking assistant. Ask me about techniques, timings, substitutions or tips. 👩‍🍳");
       history.forEach(h => add(h.role === 'user' ? 'user' : 'bot', h.content));
@@ -116,7 +119,8 @@ Pages.assistant = async root => {
       $('#cf', panel).onsubmit = e => { e.preventDefault(); const i = $('#cm', panel); const t = i.value; i.value = ''; send(t); };
       panel.onclick = e => { const q = e.target.closest('[data-q]'); if (q) send(q.dataset.q); };
       $('#tts', panel).onchange = e => { tts = e.target.checked; if (!tts) Speech.stop(); else if (!Speech.supported) { toast('Text-to-speech is not supported in this browser.', 'warn'); } };
-    } else if (tab === 'guide') {      panel.innerHTML = `<div class="card-soft" style="max-width:640px"><h5>Cook with me</h5><button class="btn btn-accent" id="gp"><i class="bi bi-search"></i> Choose a recipe</button>${Speech.supported ? '' : '<div class="alert alert-warning mt-3 small mb-0">Your browser does not support text-to-speech; the steps will still show on screen.</div>'}</div>`;
+    } else if (tab === 'guide') {
+      panel.innerHTML = `<div class="card-soft" style="max-width:640px"><h5>Cook with me</h5><button class="btn btn-accent" id="gp"><i class="bi bi-search"></i> Choose a recipe</button>${Speech.supported ? '' : '<div class="alert alert-warning mt-3 small mb-0">Your browser does not support text-to-speech; the steps will still show on screen.</div>'}</div>`;
       $('#gp', panel).onclick = () => pickRecipe(async id => { try { cookMode((await api.get(`/api/recipes/${id}`)).data); } catch (e) { errToast(e); } });
     } else {
       panel.innerHTML = `<div class="row g-4"><div class="col-lg-4"><div class="card-soft"><h5>New timer</h5><div class="mb-2"><label class="form-label">Label</label><input class="form-control" id="tl" value="Timer" maxlength="30"></div><div class="mb-2"><label class="form-label">Minutes</label><input class="form-control" type="number" id="tm" min="0.5" step="0.5" value="10"></div><div class="d-flex flex-wrap gap-1 mb-3">${[1, 3, 5, 10, 15, 20, 30].map(m => `<button class="btn btn-soft btn-sm" data-m="${m}">${m}m</button>`).join('')}</div><button class="btn btn-accent w-100" id="tgo"><i class="bi bi-plus-lg"></i> Start timer</button></div></div><div class="col-lg-8"><div class="row g-3" id="tlist"><div class="col-12 text-muted small" id="tnone">No timers running. Timers beep when they finish — keep this tab open.</div></div></div></div>`;
