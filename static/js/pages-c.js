@@ -107,7 +107,6 @@ Pages.assistant = async root => {
   const render = () => {
     $$('#aTabs button', root).forEach(b => b.classList.toggle('active', b.dataset.t === tab));
     if (tab === 'chat') {
-            panel.innerHTML = `<div class="row g-4"><div class="col-lg-8"><div class="card-soft"><div class="d-flex justify-content-between align-items-center mb-2"><div></div>
         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="tts" ${tts ? 'checked' : ''}><label class="form-check-label small" for="tts"><i class="bi bi-volume-up"></i> Read replies aloud</label></div></div>
         <div class="chat-box mb-3" id="cb"></div><form class="d-flex gap-2" id="cf"><input class="form-control" id="cm" placeholder="Ask anything: “How long to boil chickpeas?”" maxlength="1500" autocomplete="off"><button class="btn btn-primary" type="submit"><i class="bi bi-send"></i></button></form></div></div>
         <div class="col-lg-4"><div class="card-soft"><h6>Try asking</h6>${['What can I use instead of butter?', 'How long to boil eggs?', 'Substitute for paneer', 'Give me a cooking tip', 'How do I fix a curry that is too spicy?', 'Make something from leftover rice and dal'].map(q => `<button class="btn btn-soft btn-sm mb-2 d-block text-start w-100" data-q="${esc(q)}">${esc(q)}</button>`).join('')}<div class="small text-muted mt-2">Need a recipe from leftovers? Use <a href="#/generator">Leftover Magic</a>.</div></div></div></div>`;
