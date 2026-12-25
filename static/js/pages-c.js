@@ -177,30 +177,8 @@ Pages.profile = async root => {
 
 /* ================================ SETTINGS ============================== */
 /* Appearance: saved in this browser and applied as soon as the app loads */
-const Look = {
-  theme: 'light', size: 'normal',
-  apply() {
-    const h = document.documentElement;
-    h.dataset.theme = this.theme;
-    h.dataset.size = this.size;
-    h.dataset.bsTheme = this.theme === 'dark' ? 'dark' : 'light';
-  },
-  set(key, value) {
-    this[key] = value;
-    try { localStorage.setItem('rw-' + key, value); } catch (e) { /* storage blocked */ }
-    this.apply();
-  }
-};
-try {
-  Look.theme = localStorage.getItem('rw-theme') || 'light';
-  Look.size = localStorage.getItem('rw-size') || 'normal';
-} catch (e) { /* storage blocked */ }
-Look.apply();
-
 /* ================================ SETTINGS ============================== */
 Pages.settings = async root => {
-  const choices = (key, list) => list.map(([v, t]) => `<button type="button" class="btn btn-sm" data-set="${key}" data-val="${v}">${t}</button>`).join('');
-
   root.innerHTML = `
     <div class="row g-4">
       <div class="col-lg-6">
@@ -221,22 +199,6 @@ Pages.settings = async root => {
         </div>
       </div>
       <div class="col-lg-6">
-        <div class="card-soft mb-4">
-          <h5>🎨 Appearance</h5>
-          <div class="form-label">Colour mode</div>
-          <div class="d-flex flex-wrap gap-2 mb-3">
-            ${choices('theme', [['light', 'Light'], ['dark', 'Dark'], ['ocean', 'Ocean'], ['rose', 'Rose'], ['purple', 'Purple']])}
-          </div>
-          <div class="form-label">Text size</div>
-          <div class="d-flex flex-wrap gap-2">
-            ${choices('size', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large'], ['xlarge', 'Extra large']])}
-          </div>
-        </div>
-        <div class="card-soft mb-4">
-          <h5>📦 Your data</h5>
-          <p class="small text-muted">Download your profile, pantry, plans, lists, nutrition logs and recipes.</p>
-          <button class="btn btn-soft" type="button" id="exp"><i class="bi bi-download"></i> Export my data (JSON)</button>
-        </div>
         <div class="card-soft border-danger">
           <h5 class="text-danger">Danger zone</h5>
           <p class="small text-muted">Permanently delete your account and all data. This cannot be undone.</p>
@@ -244,14 +206,6 @@ Pages.settings = async root => {
         </div>
       </div>
     </div>`;
-
-  const mark = () => $$('[data-set]', root).forEach(b => {
-    const on = Look[b.dataset.set] === b.dataset.val;
-    b.className = `btn btn-sm ${on ? 'btn-primary' : 'btn-soft'}`;
-    b.setAttribute('aria-pressed', on);
-  });
-  $$('[data-set]', root).forEach(b => { b.onclick = () => { Look.set(b.dataset.set, b.dataset.val); mark(); }; });
-  mark();
 
   $('#cp', root).onsubmit = e => {
     e.preventDefault();
@@ -266,12 +220,6 @@ Pages.settings = async root => {
         form.reset();
       } catch (err) { errToast(err); }
     });
-  };
-
-  $('#exp', root).onclick = async () => {
-    try {
-      downloadJSON((await api.get('/api/profile/export')).data, 'recipewise-data.json');
-    } catch (err) { errToast(err); }
   };
 
   $('#del', root).onclick = () => {
