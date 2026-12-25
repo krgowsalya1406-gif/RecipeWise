@@ -21,8 +21,8 @@ def create_app(overrides=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     app.teardown_appcontext(db.close_db)
 
-    from .routes import auth, profile, recipes, portion, pantry, planner, nutrition, grocery, ai, dashboard
-    for m in (auth, profile, recipes, portion, pantry, planner, nutrition, grocery, ai, dashboard):
+    from .routes import auth, profile, recipes, portion, pantry, planner, nutrition, grocery, ai, dashboard, extras
+    for m in (auth, profile, recipes, portion, pantry, planner, nutrition, grocery, ai, dashboard, extras):
         app.register_blueprint(m.bp)
 
     if app.config["AUTO_INIT_DB"]:

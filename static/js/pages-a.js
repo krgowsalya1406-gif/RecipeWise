@@ -119,7 +119,7 @@ Pages.explore = async root => {
   const meta = (await api.get('/api/recipes/meta')).data;
   root.innerHTML = `<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div class="tabs-pill" id="eTabs">
     ${[['all', 'All recipes'], ['mine', 'My recipes'], ['fridge', "What's in my fridge?"], ['regional', 'Regional Discovery'], ['foryou', 'For you']].map(([k, l]) => `<button data-t="${k}" class="${k === 'all' ? 'active' : ''}">${l}</button>`).join('')}</div>
-    <button class="btn btn-accent" id="addR"><i class="bi bi-plus-lg"></i> Add my recipe</button></div><div id="ePanel"></div>`;
+    <div class="d-flex gap-2"><button class="btn btn-soft" id="impR"><i class="bi bi-link-45deg"></i> Import from link</button><button class="btn btn-accent" id="addR"><i class="bi bi-plus-lg"></i> Add my recipe</button></div></div><div id="ePanel"></div>`;
   const panel = $('#ePanel', root);
   const filtersHtml = () => `<div class="card-soft mb-4"><div class="row g-2 align-items-end">
     <div class="col-12 col-md-4"><label class="form-label">Search</label><div class="input-group"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span><input class="form-control" id="fq" placeholder="Name, cuisine or ingredient" value="${esc(st.f.q)}"></div></div>
@@ -153,8 +153,9 @@ Pages.explore = async root => {
     if (st.tab === 'all' || st.tab === 'mine') { panel.innerHTML = filtersHtml(); bindFilters(); loadGrid(); }
     else if (st.tab === 'fridge') {
       panel.innerHTML = `<div class="card-soft mb-4"><h5>🧊 What's in my fridge?</h5><p class="text-muted small">Enter what you have; we rank every recipe by how many of your ingredients it uses. Salt, oil and basic spices are assumed.</p>
-        <div class="row g-2"><div class="col-md-8"><div id="fbox"></div></div><div class="col-md-2"><select class="form-select" id="fdiet">${opts([['any', 'Any diet'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']], App.prefs?.diet)}</select></div><div class="col-md-2"><button class="btn btn-primary w-100" id="fgo">Find recipes</button></div></div></div><div id="fres"></div>`;
+        <div class="row g-2"><div class="col-md-8"><div id="fbox"></div><button type="button" class="btn btn-soft btn-sm mt-2" id="fscan"><i class="bi bi-camera"></i> Scan a photo</button><input type="file" accept="image/*" class="d-none" id="fphoto"></div><div class="col-md-2"><select class="form-select" id="fdiet">${opts([['any', 'Any diet'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']], App.prefs?.diet)}</select></div><div class="col-md-2"><button class="btn btn-primary w-100" id="fgo">Find recipes</button></div></div></div><div id="fres"></div>`;
       const t = tagInput($('#fbox', panel), { placeholder: 'tomato, onion, paneer…' });
+      bindFridgeScan($('#fscan', panel), $('#fphoto', panel), t);
       $('#fgo', panel).onclick = e => busy(e.currentTarget, async () => { const items = t.get(); if (!items.length) return toast('Add at least one ingredient', 'warn');
         try { const d = (await api.post('/api/recipes/by-ingredients', { ingredients: items, diet: $('#fdiet', panel).value })).data;
           $('#fres', panel).innerHTML = d.length ? `<div class="row g-3">${d.map(r => recipeCard(r, { match: true, extra: `<div class="small mt-1"><span class="text-forest fw-semibold">Uses: ${r.used.map(esc).join(', ')}</span>${r.missing.length ? `<br><span class="text-muted">Missing: ${r.missing.slice(0, 5).map(esc).join(', ')}${r.missing.length > 5 ? '…' : ''}</span>` : '<br><span class="text-forest">You have everything!</span>'}</div>` })).join('')}</div>` : `<div class="card-soft">${empty('🤷', 'No matches', 'Try adding more common ingredients.')}</div>`; } catch (err) { errToast(err); } });
@@ -171,5 +172,6 @@ Pages.explore = async root => {
   }
   $('#eTabs', root).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; st.page = 1; st.f.region = ''; panel.onclick = null; renderTab(); } };
   $('#addR', root).onclick = () => openRecipeForm(null, () => { st.tab = 'mine'; st.page = 1; Object.keys(st.f).forEach(k => st.f[k] = k === 'sort' ? 'name' : ''); renderTab(); });
+  $('#impR', root).onclick = () => importRecipeDialog(() => { st.tab = 'mine'; st.page = 1; Object.keys(st.f).forEach(k => st.f[k] = k === 'sort' ? 'name' : ''); renderTab(); });
   window.onFavChange = null; window.refreshPage = () => renderTab(); renderTab();
 };

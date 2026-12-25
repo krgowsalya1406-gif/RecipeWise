@@ -229,3 +229,15 @@ CREATE TABLE IF NOT EXISTS nutrition_logs (
   CONSTRAINT fk_nlog_recipe FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_nlog_user_date ON nutrition_logs (user_id, log_date);
+
+CREATE TABLE IF NOT EXISTS food_log (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  quantity DECIMAL(10,2) NOT NULL DEFAULT 0,
+  unit VARCHAR(20) NOT NULL DEFAULT 'piece',
+  outcome VARCHAR(10) NOT NULL,
+  est_value DECIMAL(10,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_foodlog_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
