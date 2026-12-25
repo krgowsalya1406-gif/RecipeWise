@@ -51,6 +51,12 @@ Pages.nutrition = async root => {
 };
 
 /* ============================= GROCERY LIST ============================= */
+/* plain-text version of the items still to buy, for sharing */
+function groceryText(list) {
+  const lines = list.items.filter(i => !i.purchased).map(i => `• ${i.name} – ${+i.quantity} ${unitLabel(i.unit)}`);
+  return `🛒 ${list.name}\n\n${lines.join('\n')}`;
+}
+
 Pages.grocery = async root => {
   let lists = [], cur = null;
   root.innerHTML = `<div class="row g-4"><div class="col-lg-3"><div class="card-soft"><div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">My lists</h5><button class="btn btn-accent btn-sm" id="newL"><i class="bi bi-plus-lg"></i></button></div><div id="lists"></div><hr><button class="btn btn-soft btn-sm w-100" id="fromPlan"><i class="bi bi-calendar-week"></i> From a meal plan</button></div></div><div class="col-lg-9" id="lview"></div></div>`;
@@ -62,7 +68,7 @@ Pages.grocery = async root => {
     if (!cur) return v.innerHTML = `<div class="card-soft">${empty('🛒', 'No grocery list yet', 'Create one, or generate it from a meal plan.')}</div>`;
     const t = cur.totals, by = {}; cur.items.forEach(i => (by[i.category] = by[i.category] || []).push(i));
     v.innerHTML = `<div class="card-soft mb-3"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><div><h4 class="mb-0">${esc(cur.name)}</h4><div class="text-muted small">${t.purchased} of ${t.items} items bought</div></div>
-      <div class="d-flex gap-2 flex-wrap"><button class="btn btn-soft btn-sm" id="mvP" ${t.purchased ? '' : 'disabled'}><i class="bi bi-box-arrow-in-down"></i> Bought → pantry</button><button class="btn btn-soft btn-sm" id="clrP" ${t.purchased ? '' : 'disabled'}>Clear bought</button><button class="btn btn-soft btn-sm" id="renL"><i class="bi bi-pencil"></i></button><button class="btn btn-outline-danger btn-sm" id="delL"><i class="bi bi-trash"></i></button></div></div>
+      <div class="d-flex gap-2 flex-wrap"><button class="btn btn-soft btn-sm" id="waL" ${t.items > t.purchased ? '' : 'disabled'}><i class="bi bi-whatsapp"></i> Share</button><button class="btn btn-soft btn-sm" id="mvP" ${t.purchased ? '' : 'disabled'}><i class="bi bi-box-arrow-in-down"></i> Bought → pantry</button><button class="btn btn-soft btn-sm" id="clrP" ${t.purchased ? '' : 'disabled'}>Clear bought</button><button class="btn btn-soft btn-sm" id="renL"><i class="bi bi-pencil"></i></button><button class="btn btn-outline-danger btn-sm" id="delL"><i class="bi bi-trash"></i></button></div></div>
       <div class="progress mt-3"><div class="progress-bar" style="width:${t.items ? t.purchased / t.items * 100 : 0}%"></div></div>
       <div class="row text-center mt-3 g-2"><div class="col-4"><div class="nutri-grid" style="grid-template-columns:1fr"><div><b>${money(t.estimated)}</b><span>Estimated total</span></div></div></div><div class="col-4"><div class="nutri-grid" style="grid-template-columns:1fr"><div><b>${money(t.spent)}</b><span>In basket</span></div></div></div><div class="col-4"><div class="nutri-grid" style="grid-template-columns:1fr"><div><b>${money(t.remaining)}</b><span>Remaining</span></div></div></div></div>
       ${cur.covered_by_pantry?.length ? `<div class="alert alert-success py-2 small mt-3 mb-0">✅ Skipped (already in pantry): ${cur.covered_by_pantry.map(esc).join(', ')}</div>` : ''}</div>
@@ -78,6 +84,7 @@ Pages.grocery = async root => {
       if (rm) setCur((await api.del(`/api/grocery/lists/${cur.id}/items/${rm.dataset.rm}`)).data);
       else if (ed) { const i = cur.items.find(x => x.id == ed.dataset.ed); const m = modal({ title: 'Edit item', size: 'modal-sm', body: `<div class="mb-2"><label class="form-label">Name</label><input class="form-control" id="en" value="${esc(i.name)}"></div><div class="row g-2 mb-2"><div class="col-6"><label class="form-label">Quantity</label><input class="form-control" id="eq" type="number" step="any" min="0.01" value="${+i.quantity}"></div><div class="col-6"><label class="form-label">Unit</label><select class="form-select" id="eu">${opts(UNITS.includes(i.unit) ? UNITS : [...UNITS, i.unit], i.unit)}</select></div></div><div class="row g-2"><div class="col-6"><label class="form-label">Category</label><select class="form-select" id="ec">${opts(CATS, i.category)}</select></div><div class="col-6"><label class="form-label">Price</label><input class="form-control" id="ep" type="number" step="any" min="0" value="${+i.est_price}"></div></div>`, footer: '<button class="btn btn-primary" id="es">Save</button>' });
         $('#es', m.el).onclick = async () => { try { setCur((await api.put(`/api/grocery/lists/${cur.id}/items/${i.id}`, { name: $('#en', m.el).value, quantity: +$('#eq', m.el).value, unit: $('#eu', m.el).value, category: $('#ec', m.el).value, est_price: $('#ep', m.el).value })).data); m.close(); } catch (err) { errToast(err); } }; }
+      else if (e.target.closest('#waL')) window.open(`https://wa.me/?text=${encodeURIComponent(groceryText(cur))}`, '_blank', 'noopener');
       else if (e.target.closest('#clrP')) setCur((await api.post(`/api/grocery/lists/${cur.id}/clear-purchased`)).data);
       else if (e.target.closest('#mvP')) { const d = (await api.post(`/api/grocery/lists/${cur.id}/move-to-pantry`)).data; toast(`${d.moved} item(s) moved to your pantry 🧺`); setCur(d); }
       else if (e.target.closest('#renL')) { const m = modal({ title: 'Rename list', size: 'modal-sm', body: `<input class="form-control" id="rn" value="${esc(cur.name)}" maxlength="120">`, footer: '<button class="btn btn-primary" id="rs">Save</button>' }); $('#rs', m.el).onclick = async () => { try { setCur((await api.put(`/api/grocery/lists/${cur.id}`, { name: $('#rn', m.el).value })).data); m.close(); } catch (err) { errToast(err); } }; }
